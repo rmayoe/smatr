@@ -1,0 +1,1 @@
+enum ButtonVariant { outline, solid, clear }

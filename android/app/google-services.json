@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "804356479846",
+    "project_id": "practaelearn",
+    "storage_bucket": "practaelearn.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:804356479846:android:8e39406b2d6b8114bd06a7",
+        "android_client_info": {
+          "package_name": "com.blinp.practae"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "804356479846-llpkessdbp68d59ij3ghkb4ikc84a8tb.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCMTGOxoWVqN88353XrN9BO0szZcxW-Qkc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "804356479846-llpkessdbp68d59ij3ghkb4ikc84a8tb.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

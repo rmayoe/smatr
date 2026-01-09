@@ -1,0 +1,32 @@
+import 'package:practae/di.dart';
+import 'package:practae/routing/interceptor/auth_interceptor.dart';
+import 'package:practae/routing/routes/route.dart';
+import 'package:practae/shared/authentication/auth_service.dart';
+import 'package:practae/shared/routing/redirect_handler.dart';
+import 'package:practae/shared/routing/router_refresh_stream.dart';
+import 'package:go_router/go_router.dart';
+
+class AppRoutes {
+  final AuthService _authService = gi<AuthService>();
+
+  late final GoRouter router = GoRouter(
+    refreshListenable: RouterRefreshStream(_authService.onAuthUserChanges),
+    initialLocation: _resolveInitialRoute(),
+    redirect: RedirectHandler(
+      interceptors: [
+        AuthInterceptor(),
+      ],
+    ).call,
+    routes: [
+      AppRoute.onboarding.toGoRoute(),
+      AppRoute.signIn.toGoRoute(),
+      AppRoute.signUp.toGoRoute(),
+      AppRoute.home.toGoRoute(),
+    ],
+  );
+
+  String _resolveInitialRoute() {
+    final isAuthenticated = _authService.auth.currentUser != null;
+    return isAuthenticated ? AppRoute.home.route() : AppRoute.onboarding.route();
+  }
+}
