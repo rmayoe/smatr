@@ -49,6 +49,21 @@ class _SignInState extends State<SignIn> {
           body: Stack(
             children: [
               const OnboardingBgBase(),
+              Positioned(
+                top: 40,
+                right: 10,
+                child: TextButton(
+                  onPressed: () => authBloc.signInAnonymously(),
+                  child: const Text(
+                    'Skip',
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.darkGray6,
+                    ),
+                  ),
+                ),
+              ),
               Container(
                 alignment: Alignment.center,
                 child: Column(
