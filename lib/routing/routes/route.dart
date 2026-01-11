@@ -5,6 +5,11 @@ import 'package:practae/features/onboarding/screens/onboarding_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+part 'onboarding_route.dart';
+part 'sign_in_route.dart';
+part 'sign_up_route.dart';
+part 'home_route.dart';
+
 /// Base class for all app routes
 abstract class AppRoute {
   /// Path of the route (supports dynamic segments like ':id')
@@ -36,92 +41,4 @@ abstract class AppRoute {
   static SignInRoute get signIn => const SignInRoute();
   static SignUpRoute get signUp => const SignUpRoute();
   static HomeRoute get home => const HomeRoute();
-}
-
-class OnboardingRoute extends AppRoute {
-  const OnboardingRoute()
-      : super(
-          '/onboarding',
-          name: 'Onboarding',
-        );
-
-  @override
-  Page<dynamic> pageBuilder(BuildContext context, GoRouterState state) =>
-      buildPageWithAnimation(
-        context: context,
-        state: state,
-        child: const OnboardingScreen(),
-      );
-
-  @override
-  String route() => path;
-}
-
-class SignInRoute extends AppRoute {
-  const SignInRoute()
-      : super(
-          '/sign_in',
-          name: 'SignIn',
-        );
-
-  @override
-  Page<dynamic> pageBuilder(BuildContext context, GoRouterState state) =>
-      buildPageWithAnimation(
-        context: context,
-        state: state,
-        child: const SignIn(),
-      );
-
-  @override
-  String route() => '/sign_in';
-}
-
-class SignUpRoute extends AppRoute {
-  const SignUpRoute()
-      : super(
-          '/sign_up',
-          name: 'SignUp',
-        );
-
-  @override
-  Page<dynamic> pageBuilder(BuildContext context, GoRouterState state) =>
-      buildPageWithAnimation(
-        context: context,
-        state: state,
-        child: const SignUp(),
-      );
-
-  @override
-  String route() => '/sign_up';
-}
-
-class HomeRoute extends AppRoute {
-  const HomeRoute()
-      : super(
-          '/',
-          name: 'Home',
-        );
-
-  @override
-  Page<dynamic> pageBuilder(BuildContext context, GoRouterState state) =>
-      buildPageWithAnimation(
-        context: context,
-        state: state,
-        child: const _PlaceholderHomeScreen(),
-      );
-
-  @override
-  String route() => path;
-}
-
-// Placeholder home screen - replace with actual home screen
-class _PlaceholderHomeScreen extends StatelessWidget {
-  const _PlaceholderHomeScreen();
-
-  @override
-  Widget build(BuildContext context) {
-    return const Scaffold(
-      body: Center(child: Text('Home Screen')),
-    );
-  }
 }
