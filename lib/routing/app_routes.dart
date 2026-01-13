@@ -22,6 +22,7 @@ class AppRoutes {
       AppRoute.signIn.toGoRoute(),
       AppRoute.signUp.toGoRoute(),
       AppRoute.home.toGoRoute(),
+      AppRoute.chat.toGoRoute(),
     ],
   );
 

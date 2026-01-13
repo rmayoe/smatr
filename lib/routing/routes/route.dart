@@ -1,6 +1,8 @@
 import 'package:practae/app/app_page_transition.dart';
 import 'package:practae/features/auth/screens/sign_in_screen.dart';
 import 'package:practae/features/auth/screens/sign_up_screen.dart';
+import 'package:practae/features/chat/screens/chat_screen.dart';
+import 'package:practae/features/home/screens/home_screen.dart';
 import 'package:practae/features/onboarding/screens/onboarding_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -9,6 +11,7 @@ part 'onboarding_route.dart';
 part 'sign_in_route.dart';
 part 'sign_up_route.dart';
 part 'home_route.dart';
+part 'chat_route.dart';
 
 /// Base class for all app routes
 abstract class AppRoute {
@@ -41,4 +44,5 @@ abstract class AppRoute {
   static SignInRoute get signIn => const SignInRoute();
   static SignUpRoute get signUp => const SignUpRoute();
   static HomeRoute get home => const HomeRoute();
+  static ChatRoute get chat => const ChatRoute();
 }

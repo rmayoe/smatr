@@ -12,21 +12,9 @@ class HomeRoute extends AppRoute {
       buildPageWithAnimation(
         context: context,
         state: state,
-        child: const _PlaceholderHomeScreen(),
+        child: const HomeScreen(),
       );
 
   @override
   String route() => path;
-}
-
-// Placeholder home screen - replace with actual home screen
-class _PlaceholderHomeScreen extends StatelessWidget {
-  const _PlaceholderHomeScreen();
-
-  @override
-  Widget build(BuildContext context) {
-    return const Scaffold(
-      body: Center(child: Text('Home Screen')),
-    );
-  }
 }

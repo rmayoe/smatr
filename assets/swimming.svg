@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- Water waves -->
+  <path d="M0 48 Q8 44 16 48 T32 48 T48 48 T64 48 L64 64 L0 64 Z" fill="#4FC3F7"/>
+  <path d="M0 52 Q8 48 16 52 T32 52 T48 52 T64 52 L64 64 L0 64 Z" fill="#29B6F6"/>
+  <path d="M0 56 Q8 52 16 56 T32 56 T48 56 T64 56 L64 64 L0 64 Z" fill="#03A9F4"/>
+  
+  <!-- Swimmer head -->
+  <circle cx="18" cy="32" r="6" fill="#FFCC80"/>
+  
+  <!-- Swimmer body -->
+  <ellipse cx="32" cy="36" rx="14" ry="5" fill="#FFCC80"/>
+  
+  <!-- Swimming cap -->
+  <path d="M12 30 Q12 24 18 24 Q24 24 24 30 Q24 28 18 28 Q12 28 12 30" fill="#E53935"/>
+  
+  <!-- Goggles -->
+  <ellipse cx="16" cy="31" rx="2.5" ry="1.5" fill="#1E88E5" stroke="#333" stroke-width="0.5"/>
+  <ellipse cx="21" cy="31" rx="2.5" ry="1.5" fill="#1E88E5" stroke="#333" stroke-width="0.5"/>
+  <line x1="18.5" y1="31" x2="18.5" y2="31" stroke="#333" stroke-width="1"/>
+  
+  <!-- Extended arm (front) -->
+  <path d="M44 34 Q50 30 54 28" stroke="#FFCC80" stroke-width="4" stroke-linecap="round" fill="none"/>
+  
+  <!-- Back arm -->
+  <path d="M20 38 Q14 42 10 44" stroke="#FFCC80" stroke-width="4" stroke-linecap="round" fill="none"/>
+  
+  <!-- Legs/feet kicking -->
+  <path d="M44 40 Q50 42 52 46" stroke="#FFCC80" stroke-width="3" stroke-linecap="round" fill="none"/>
+  <path d="M42 42 Q48 46 50 50" stroke="#FFCC80" stroke-width="3" stroke-linecap="round" fill="none"/>
+  
+  <!-- Splash effects -->
+  <circle cx="56" cy="26" r="2" fill="#81D4FA" opacity="0.8"/>
+  <circle cx="58" cy="30" r="1.5" fill="#81D4FA" opacity="0.6"/>
+  <circle cx="8" cy="46" r="1.5" fill="#81D4FA" opacity="0.7"/>
+</svg>
