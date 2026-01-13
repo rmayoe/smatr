@@ -1,0 +1,143 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 375 812" width="375" height="812">
+  <defs>
+    <!-- Shadows -->
+    <filter id="cardShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="4" stdDeviation="8" flood-color="#000000" flood-opacity="0.06"/>
+    </filter>
+    <filter id="softShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#000000" flood-opacity="0.08"/>
+    </filter>
+    <!-- Gradients -->
+    <linearGradient id="coralGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#CB655D"/>
+      <stop offset="100%" style="stop-color:#894E42"/>
+    </linearGradient>
+    <linearGradient id="goldGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#FFC870"/>
+      <stop offset="100%" style="stop-color:#E5A84D"/>
+    </linearGradient>
+    <linearGradient id="creamGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#FDF6ED"/>
+      <stop offset="100%" style="stop-color:#FAE9D1"/>
+    </linearGradient>
+  </defs>
+  
+  <!-- Background -->
+  <rect width="375" height="812" fill="#FFFFFF"/>
+  
+  <!-- Subtle top gradient -->
+  <rect width="375" height="200" fill="url(#creamGradient)" opacity="0.3"/>
+  
+  <!-- Back Button -->
+  <g filter="url(#softShadow)">
+    <circle cx="40" cy="70" r="22" fill="#FFFFFF"/>
+  </g>
+  <circle cx="40" cy="70" r="22" fill="#F7F7F7" stroke="#EEEEEE" stroke-width="1"/>
+  <path d="M46 70 L36 70 M36 70 L40 66 M36 70 L40 74" stroke="#44373E" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  
+  <!-- Title: Basic Plan -->
+  <text x="24" y="130" font-family="SF Pro Display, system-ui, -apple-system, sans-serif" font-size="34" font-weight="800" fill="#1A1A1A" letter-spacing="-0.5">Basic Plan</text>
+  
+  <!-- Two Stat Cards Container -->
+  <!-- Progress Card -->
+  <g filter="url(#cardShadow)">
+    <rect x="20" y="160" width="162" height="155" rx="24" fill="#FFFFFF"/>
+  </g>
+  <rect x="20" y="160" width="162" height="155" rx="24" fill="#FAFAFA" stroke="#F0F0F0" stroke-width="1"/>
+  <text x="40" y="195" font-family="SF Pro Text, system-ui, sans-serif" font-size="16" font-weight="700" fill="#1A1A1A">Progress</text>
+  <text x="40" y="218" font-family="SF Pro Text, system-ui, sans-serif" font-size="13" font-weight="500" fill="#6B6B6B">75% completed</text>
+  <!-- Progress bar background -->
+  <rect x="40" y="240" width="100" height="6" rx="3" fill="#EEEEEE"/>
+  <!-- Progress bar fill -->
+  <rect x="40" y="240" width="75" height="6" rx="3" fill="url(#coralGradient)"/>
+  <!-- Icon container -->
+  <rect x="118" y="265" width="48" height="48" rx="14" fill="#CB655D" fill-opacity="0.12"/>
+  <path d="M142 297 L142 280 L152 270" stroke="#CB655D" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <path d="M132 287 L142 280" stroke="#CB655D" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+  <circle cx="152" cy="270" r="3" fill="#CB655D"/>
+  
+  <!-- Streak Card -->
+  <g filter="url(#cardShadow)">
+    <rect x="193" y="160" width="162" height="155" rx="24" fill="#FFFFFF"/>
+  </g>
+  <rect x="193" y="160" width="162" height="155" rx="24" fill="#FAFAFA" stroke="#F0F0F0" stroke-width="1"/>
+  <text x="213" y="195" font-family="SF Pro Text, system-ui, sans-serif" font-size="16" font-weight="700" fill="#1A1A1A">Streak</text>
+  <text x="213" y="218" font-family="SF Pro Text, system-ui, sans-serif" font-size="13" font-weight="500" fill="#6B6B6B">12 days</text>
+  <!-- Streak dots -->
+  <g>
+    <circle cx="223" cy="248" r="6" fill="#FFC870"/>
+    <circle cx="241" cy="248" r="6" fill="#FFC870"/>
+    <circle cx="259" cy="248" r="6" fill="#FFC870"/>
+    <circle cx="277" cy="248" r="6" fill="#EEEEEE"/>
+    <circle cx="295" cy="248" r="6" fill="#EEEEEE"/>
+  </g>
+  <!-- Fire icon container -->
+  <rect x="291" y="265" width="48" height="48" rx="14" fill="#FFC870" fill-opacity="0.15"/>
+  <path d="M315 300 C306 294 303 282 315 270 C318 280 324 276 324 270 C333 282 330 300 315 300Z" fill="url(#goldGradient)"/>
+  <path d="M315 300 C310 296 308 288 315 280 C316 286 320 284 320 280 C326 288 324 298 315 300Z" fill="#FFE4A8"/>
+  
+  <!-- Coming Up Card -->
+  <g filter="url(#cardShadow)">
+    <rect x="20" y="340" width="335" height="100" rx="24" fill="#FDF6ED"/>
+  </g>
+  <rect x="20" y="340" width="335" height="100" rx="24" fill="url(#creamGradient)" stroke="#F5E6D3" stroke-width="1"/>
+  <text x="44" y="378" font-family="SF Pro Text, system-ui, sans-serif" font-size="17" font-weight="700" fill="#1A1A1A">Coming Up</text>
+  <text x="44" y="405" font-family="SF Pro Text, system-ui, sans-serif" font-size="14" font-weight="500" fill="#6B6B6B">How to be a better person overall</text>
+  <!-- Play button -->
+  <g filter="url(#softShadow)">
+    <circle cx="307" cy="390" r="26" fill="#FFFFFF"/>
+  </g>
+  <circle cx="307" cy="390" r="26" fill="#FFFFFF" stroke="#F0F0F0" stroke-width="1"/>
+  <path d="M301 379 L301 401 L320 390 Z" fill="url(#coralGradient)"/>
+  
+  <!-- Options Section -->
+  <text x="24" y="485" font-family="SF Pro Text, system-ui, sans-serif" font-size="13" font-weight="600" fill="#8E8E93" letter-spacing="0.8" text-transform="uppercase">OPTIONS</text>
+  
+  <!-- Menu Items Container -->
+  <g filter="url(#cardShadow)">
+    <rect x="20" y="505" width="335" height="280" rx="20" fill="#FFFFFF"/>
+  </g>
+  <rect x="20" y="505" width="335" height="280" rx="20" fill="#FFFFFF" stroke="#F0F0F0" stroke-width="1"/>
+  
+  <!-- Menu Item: History -->
+  <rect x="40" y="525" width="44" height="44" rx="12" fill="#F5F5F7"/>
+  <circle cx="62" cy="547" r="10" fill="none" stroke="#6B6B6B" stroke-width="1.8"/>
+  <path d="M62 541 L62 548 L66 551" stroke="#6B6B6B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <path d="M58 541 L62 537 L66 541" stroke="#6B6B6B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <text x="100" y="553" font-family="SF Pro Text, system-ui, sans-serif" font-size="17" font-weight="500" fill="#1A1A1A">History</text>
+  <path d="M327 543 L333 547 L327 551" stroke="#C7C7CC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  
+  <!-- Divider 1 -->
+  <line x1="100" y1="589" x2="335" y2="589" stroke="#F0F0F0" stroke-width="1"/>
+  
+  <!-- Menu Item: Roadmap -->
+  <rect x="40" y="605" width="44" height="44" rx="12" fill="#F5F5F7"/>
+  <rect x="50" y="617" width="24" height="18" rx="3" fill="none" stroke="#6B6B6B" stroke-width="1.8"/>
+  <circle cx="56" cy="626" r="2.5" fill="#CB655D"/>
+  <circle cx="62" cy="626" r="2.5" fill="#FFC870"/>
+  <circle cx="68" cy="626" r="2.5" fill="#74A6A3"/>
+  <text x="100" y="633" font-family="SF Pro Text, system-ui, sans-serif" font-size="17" font-weight="500" fill="#1A1A1A">Roadmap</text>
+  <path d="M327 623 L333 627 L327 631" stroke="#C7C7CC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  
+  <!-- Divider 2 -->
+  <line x1="100" y1="669" x2="335" y2="669" stroke="#F0F0F0" stroke-width="1"/>
+  
+  <!-- Menu Item: Edit Plan -->
+  <rect x="40" y="685" width="44" height="44" rx="12" fill="#F5F5F7"/>
+  <path d="M54 717 L70 717" stroke="#6B6B6B" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M56 697 L68 709 L64 713 L52 713 L52 701 L56 697Z" fill="none" stroke="#6B6B6B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M64 699 L70 693" stroke="#6B6B6B" stroke-width="1.8" stroke-linecap="round"/>
+  <text x="100" y="713" font-family="SF Pro Text, system-ui, sans-serif" font-size="17" font-weight="500" fill="#1A1A1A">Edit Plan</text>
+  <path d="M327 703 L333 707 L327 711" stroke="#C7C7CC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  
+  <!-- Divider 3 -->
+  <line x1="100" y1="749" x2="335" y2="749" stroke="#F0F0F0" stroke-width="1"/>
+  
+  <!-- Menu Item: Edit View -->
+  <rect x="40" y="765" width="44" height="44" rx="12" fill="#F5F5F7"/>
+  <ellipse cx="62" cy="787" rx="14" ry="9" fill="none" stroke="#6B6B6B" stroke-width="1.8"/>
+  <circle cx="62" cy="787" r="5" fill="#6B6B6B"/>
+  <circle cx="62" cy="787" r="2" fill="#FFFFFF"/>
+  <text x="100" y="793" font-family="SF Pro Text, system-ui, sans-serif" font-size="17" font-weight="500" fill="#1A1A1A">Edit View</text>
+  <path d="M327 783 L333 787 L327 791" stroke="#C7C7CC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+</svg>
