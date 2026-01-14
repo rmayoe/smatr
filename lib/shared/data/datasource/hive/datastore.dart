@@ -1,9 +1,103 @@
 import 'package:hive_flutter/hive_flutter.dart';
+import 'package:practae/shared/domain/entities/local/ai_summary_local_entity.dart';
+import 'package:practae/shared/domain/entities/local/chat_history_local_entity.dart';
+import 'package:practae/shared/domain/entities/local/content_local_entity.dart';
+import 'package:practae/shared/domain/entities/local/display_time_local_entity.dart';
+import 'package:practae/shared/domain/entities/local/learn_plan_local_entity.dart';
+import 'package:practae/shared/domain/entities/local/practae_local_entity.dart';
+import 'package:practae/shared/domain/entities/local/roadmap_local_entity.dart';
+import 'package:practae/shared/domain/entities/local/section_local_entity.dart';
+import 'package:practae/shared/domain/entities/local/section_roadmap_local_entity.dart';
+
+enum DatastoreDataString {
+  practae,
+  learnPlan,
+}
 
 class Datastore {
   static Future<void> initStorage() async {
     await Hive.initFlutter();
-    // Register adapters here when you create Hive models
-    // Hive.registerAdapter(YourModelAdapter());
+
+    // Register Practae-related adapters
+    if (!Hive.isAdapterRegistered(10)) {
+      Hive.registerAdapter(PractaeLocalEntityAdapter());
+    }
+    if (!Hive.isAdapterRegistered(11)) {
+      Hive.registerAdapter(ContentLocalEntityAdapter());
+    }
+    if (!Hive.isAdapterRegistered(12)) {
+      Hive.registerAdapter(SectionLocalEntityAdapter());
+    }
+
+    // Register LearnPlan-related adapters
+    if (!Hive.isAdapterRegistered(20)) {
+      Hive.registerAdapter(LearnPlanLocalEntityAdapter());
+    }
+    if (!Hive.isAdapterRegistered(21)) {
+      Hive.registerAdapter(ChatHistoryLocalEntityAdapter());
+    }
+    if (!Hive.isAdapterRegistered(22)) {
+      Hive.registerAdapter(AISummaryLocalEntityAdapter());
+    }
+    if (!Hive.isAdapterRegistered(23)) {
+      Hive.registerAdapter(DisplayTimeLocalEntityAdapter());
+    }
+    if (!Hive.isAdapterRegistered(24)) {
+      Hive.registerAdapter(SectionRoadmapLocalEntityAdapter());
+    }
+    if (!Hive.isAdapterRegistered(25)) {
+      Hive.registerAdapter(RoadmapLocalEntityAdapter());
+    }
+  }
+
+  Future<DatastoreBox<E>> openBox<E>(String boxName) async {
+    if (Hive.isBoxOpen(boxName)) {
+      return box(boxName);
+    }
+    return DatastoreBox(boxName, await Hive.openBox<E>(boxName));
+  }
+
+  DatastoreBox<E> box<E>(String boxName) {
+    final hiveBox = Hive.box<E>(boxName);
+    return DatastoreBox(boxName, hiveBox);
+  }
+
+  Future<void> closeBox(String boxName) async {
+    await Hive.box(boxName).close();
+  }
+
+  Future<void> deleteBox(String boxName) async {
+    await Hive.deleteBoxFromDisk(boxName);
+  }
+
+  Future<void> deleteAllBoxes() async {
+    await Hive.deleteFromDisk();
+  }
+}
+
+class DatastoreBox<E> {
+  final String name;
+  final Box<E> box;
+
+  DatastoreBox(this.name, this.box);
+
+  Future<void> create(String key, E value) async {
+    await box.put(key, value);
+  }
+
+  Future<void> update(String key, E value) async {
+    await box.put(key, value);
+  }
+
+  Future<void> delete(String key) async {
+    await box.delete(key);
+  }
+
+  E? get(dynamic key, {E? defaultValue}) {
+    return box.get(key, defaultValue: defaultValue);
+  }
+
+  List<E> getAll() {
+    return box.values.toList();
   }
 }
