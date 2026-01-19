@@ -1,90 +1,206 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:practae/enums/cubit_status.dart';
+import 'package:practae/features/home/blocs/todays_bloc/todays_bloc.dart';
+import 'package:practae/shared/domain/models/practae_model.dart';
 import 'package:practae/shared/utils/app_colors.dart';
+import 'package:practae/shared/utils/app_fonts.dart';
 
-class TodaySection extends StatelessWidget {
+class TodaySection extends StatefulWidget {
   const TodaySection({super.key});
 
   @override
+  State<TodaySection> createState() => _TodaySectionState();
+}
+
+class _TodaySectionState extends State<TodaySection> {
+  @override
+  void initState() {
+    super.initState();
+    context.read<TodaysBloc>().loadTodaysSections();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return SliverList(
-      delegate: SliverChildListDelegate([
-        // Main Feed Card
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20),
-          child: MainFeedCard(
-            timeLabel: 'All day',
-            title: 'Morning Practice Session',
-            subtitle: 'Focus on breathing techniques & warm-up exercises',
-          ),
-        ),
-
-        // Upcoming Section Header
-        Padding(
-          padding: const EdgeInsets.fromLTRB(20, 32, 20, 16),
-          child: Text(
-            'Upcoming',
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.w700,
-              color: AppColors.darkGray6,
+    return BlocBuilder<TodaysBloc, TodaysState>(
+      builder: (context, state) {
+        if (state.status == CubitStatus.loading) {
+          return const SliverToBoxAdapter(
+            child: Center(
+              child: Padding(
+                padding: EdgeInsets.all(40),
+                child: CircularProgressIndicator(color: AppColors.coral),
+              ),
             ),
-          ),
-        ),
+          );
+        }
 
-        // Upcoming Cards
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20),
-          child: UpcomingCard(
-            daysLeft: '3 days left',
-            title: 'Weekly Progress Review',
-            subtitle: 'Check your milestones and achievements',
-          ),
-        ),
+        return SliverList(
+          delegate: SliverChildListDelegate([
+            // Current Section
+            if (state.currentPractae.isNotEmpty) ...[
+              _SectionHeader(title: 'Current'),
+              const SizedBox(height: 12),
+              ...state.currentPractae.map(
+                (p) => Padding(
+                  padding: const EdgeInsets.only(bottom: 12, left: 20, right: 20),
+                  child: _PractaeCard(practae: p),
+                ),
+              ),
+            ],
 
-        const SizedBox(height: 12),
+            // Upcoming Section
+            if (state.upcomingPractae.isNotEmpty) ...[
+              const SizedBox(height: 24),
+              _SectionHeader(title: 'Upcoming'),
+              const SizedBox(height: 12),
+              ...state.upcomingPractae.map(
+                (p) => Padding(
+                  padding: const EdgeInsets.only(bottom: 12, left: 20, right: 20),
+                  child: _PractaeCard(practae: p),
+                ),
+              ),
+            ],
 
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20),
-          child: UpcomingCard(
-            daysLeft: '5 days left',
-            title: 'Advanced Techniques',
-            subtitle: 'Learn new skills and improve performance',
-          ),
-        ),
+            // Past Section
+            if (state.pastPractae.isNotEmpty) ...[
+              const SizedBox(height: 24),
+              _SectionHeader(title: 'Past'),
+              const SizedBox(height: 12),
+              ...state.pastPractae.map(
+                (p) => Padding(
+                  padding: const EdgeInsets.only(bottom: 12, left: 20, right: 20),
+                  child: _PractaeCard(practae: p),
+                ),
+              ),
+            ],
 
-        // Completed Section Header
-        Padding(
-          padding: const EdgeInsets.fromLTRB(20, 32, 20, 16),
-          child: Text(
-            'Completed',
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.w700,
-              color: AppColors.darkGray6,
-            ),
-          ),
-        ),
-
-        // Completed Cards
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20),
-          child: CompletedCard(
-            title: 'Beginner Fundamentals',
-            content: 'Successfully completed all basic exercises',
-          ),
-        ),
-
-        const SizedBox(height: 12),
-
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20),
-          child: CompletedCard(
-            title: 'Core Strengthening',
-            content: 'Finished 10 sessions of core workouts',
-          ),
-        ),
-      ]),
+            // Empty state
+            if (state.currentPractae.isEmpty &&
+                state.upcomingPractae.isEmpty &&
+                state.pastPractae.isEmpty) ...[
+              Padding(
+                padding: const EdgeInsets.all(40),
+                child: Center(
+                  child: Text(
+                    'No practae scheduled for today',
+                    style: AppFonts.bodyMedium(color: AppColors.darkGray7),
+                  ),
+                ),
+              ),
+            ],
+          ]),
+        );
+      },
     );
+  }
+}
+
+class _SectionHeader extends StatelessWidget {
+  final String title;
+
+  const _SectionHeader({required this.title});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 0),
+      child: Text(
+        title,
+        style: const TextStyle(
+          fontSize: 20,
+          fontWeight: FontWeight.w700,
+          color: AppColors.darkGray6,
+        ),
+      ),
+    );
+  }
+}
+
+class _PractaeCard extends StatelessWidget {
+  final PractaeModel practae;
+
+  const _PractaeCard({required this.practae});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.white,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppColors.gray50, width: 1),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.black.withOpacity(0.03),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            practae.title,
+            style: const TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w700,
+              color: AppColors.darkGray6,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            practae.toLearn,
+            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: AppColors.darkGray7),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Icon(Icons.access_time_rounded, size: 16, color: AppColors.coral),
+              const SizedBox(width: 6),
+              Text(
+                _formatTime(practae.date),
+                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.coral),
+              ),
+              const SizedBox(width: 16),
+              Icon(Icons.timer_outlined, size: 16, color: AppColors.darkGray7),
+              const SizedBox(width: 6),
+              Text(
+                _formatDuration(practae.duration),
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
+                  color: AppColors.darkGray7,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  String _formatTime(DateTime date) {
+    final hour = date.hour > 12 ? date.hour - 12 : date.hour;
+    final period = date.hour >= 12 ? 'PM' : 'AM';
+    final minute = date.minute.toString().padLeft(2, '0');
+    return '$hour:$minute $period';
+  }
+
+  String _formatDuration(Duration duration) {
+    final hours = duration.inHours;
+    final minutes = duration.inMinutes.remainder(60);
+
+    if (hours > 0 && minutes > 0) {
+      return '${hours}h ${minutes}m';
+    } else if (hours > 0) {
+      return '${hours}h';
+    } else {
+      return '${minutes}m';
+    }
   }
 }
 
@@ -124,11 +240,7 @@ class MainFeedCard extends StatelessWidget {
         children: [
           Text(
             timeLabel,
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w500,
-              color: AppColors.darkGray7,
-            ),
+            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: AppColors.darkGray7),
           ),
           const SizedBox(height: 20),
           // Avatar Stack
@@ -144,10 +256,7 @@ class MainFeedCard extends StatelessWidget {
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     gradient: LinearGradient(
-                      colors: [
-                        AppColors.coral,
-                        AppColors.coral3,
-                      ],
+                      colors: [AppColors.coral, AppColors.coral3],
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                     ),
@@ -159,11 +268,7 @@ class MainFeedCard extends StatelessWidget {
                       ),
                     ],
                   ),
-                  child: Icon(
-                    Icons.person_rounded,
-                    color: AppColors.white,
-                    size: 44,
-                  ),
+                  child: Icon(Icons.person_rounded, color: AppColors.white, size: 44),
                 ),
                 // Secondary image overlay
                 Positioned(
@@ -184,11 +289,7 @@ class MainFeedCard extends StatelessWidget {
                         ),
                       ],
                     ),
-                    child: Icon(
-                      Icons.fitness_center_rounded,
-                      color: AppColors.white,
-                      size: 24,
-                    ),
+                    child: Icon(Icons.fitness_center_rounded, color: AppColors.white, size: 24),
                   ),
                 ),
               ],
@@ -260,8 +361,7 @@ class UpcomingCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                   decoration: BoxDecoration(
                     color: AppColors.coral.withOpacity(0.1),
                     borderRadius: BorderRadius.circular(20),
@@ -317,11 +417,7 @@ class UpcomingCard extends StatelessWidget {
                       ),
                       border: Border.all(color: AppColors.white, width: 2),
                     ),
-                    child: Icon(
-                      Icons.person_rounded,
-                      color: AppColors.white,
-                      size: 26,
-                    ),
+                    child: Icon(Icons.person_rounded, color: AppColors.white, size: 26),
                   ),
                 ),
                 Positioned(
@@ -335,11 +431,7 @@ class UpcomingCard extends StatelessWidget {
                       color: AppColors.yellow300,
                       border: Border.all(color: AppColors.white, width: 2),
                     ),
-                    child: Icon(
-                      Icons.star_rounded,
-                      color: AppColors.white,
-                      size: 18,
-                    ),
+                    child: Icon(Icons.star_rounded, color: AppColors.white, size: 18),
                   ),
                 ),
               ],
@@ -356,11 +448,7 @@ class CompletedCard extends StatelessWidget {
   final String title;
   final String content;
 
-  const CompletedCard({
-    super.key,
-    required this.title,
-    required this.content,
-  });
+  const CompletedCard({super.key, required this.title, required this.content});
 
   @override
   Widget build(BuildContext context) {
@@ -390,11 +478,7 @@ class CompletedCard extends StatelessWidget {
                   shape: BoxShape.circle,
                   color: AppColors.onlineGreen.withOpacity(0.15),
                 ),
-                child: Icon(
-                  Icons.check_rounded,
-                  color: AppColors.onlineGreen,
-                  size: 18,
-                ),
+                child: Icon(Icons.check_rounded, color: AppColors.onlineGreen, size: 18),
               ),
               const SizedBox(width: 12),
               Text(
@@ -414,8 +498,7 @@ class CompletedCard extends StatelessWidget {
             decoration: BoxDecoration(
               color: AppColors.lightGrey9,
               borderRadius: BorderRadius.circular(14),
-              border:
-                  Border.all(color: AppColors.gray50.withOpacity(0.5), width: 1),
+              border: Border.all(color: AppColors.gray50.withOpacity(0.5), width: 1),
             ),
             child: Text(
               content,

@@ -1,268 +1,253 @@
-# Feature Implementation: Link LearnPlan to UI
+# Feature Implementation: Today's Section Refactor
 
 ## Overview
-Add a "Create" button in the chat screen's AppBar (top right) to create a demo LearnPlan, and display all LearnPlans in the Plan tab on the homepage using BLoC pattern.
+Refactor the today's section in the home page to display practae models organized into three time-based sections: Current, Upcoming, and Past.
 
----
+## Feature Requirements
 
-## Files to Create
+### Sections
+1. **Current**: Practae scheduled for today that are currently happening (time has passed)
+2. **Upcoming**: Practae scheduled for today but haven't started yet (future time)
+3. **Past**: Practae from previous days
 
-### 1. LearnPlan BLoC (`lib/features/plan/blocs/`)
+### Filtering Logic
+- Filter by date: Check if practae.date is today
+- Filter by time: Compare practae.date time with current time
+- Current: `practae.date.isToday && practae.date.isBefore(now)`
+- Upcoming: `practae.date.isToday && practae.date.isAfter(now)`
+- Past: `practae.date.isBefore(today)`
 
-**File**: `learn_plan_state.dart`
+## Files to Create/Modify
+
+### 1. Todays Bloc - State
+**File**: `lib/features/home/blocs/todays_bloc/todays_state.dart`
+
+Create the state class:
+
 ```dart
-part of 'learn_plan_bloc.dart';
+part of 'todays_bloc.dart';
 
-class LearnPlanState with EquatableMixin {
-  final List<LearnPlanModel> plans;
+class TodaysState extends Equatable {
+  final List<PractaeModel> currentPractae;
+  final List<PractaeModel> upcomingPractae;
+  final List<PractaeModel> pastPractae;
   final CubitStatus status;
-
-  const LearnPlanState({
-    required this.plans,
+  
+  const TodaysState({
+    this.currentPractae = const [],
+    this.upcomingPractae = const [],
+    this.pastPractae = const [],
     this.status = CubitStatus.initial,
   });
-
-  @override
-  List<Object?> get props => [plans, status];
-
-  LearnPlanState copyWith({
-    List<LearnPlanModel>? plans,
+  
+  TodaysState copyWith({
+    List<PractaeModel>? currentPractae,
+    List<PractaeModel>? upcomingPractae,
+    List<PractaeModel>? pastPractae,
     CubitStatus? status,
   }) {
-    return LearnPlanState(
-      plans: plans ?? this.plans,
+    return TodaysState(
+      currentPractae: currentPractae ?? this.currentPractae,
+      upcomingPractae: upcomingPractae ?? this.upcomingPractae,
+      pastPractae: pastPractae ?? this.pastPractae,
       status: status ?? this.status,
     );
   }
+  
+  @override
+  List<Object?> get props => [currentPractae, upcomingPractae, pastPractae, status];
 }
 ```
 
-**File**: `learn_plan_bloc.dart`
+### 2. Todays Bloc - Logic
+**File**: `lib/features/home/blocs/todays_bloc/todays_bloc.dart`
+
+Create the bloc with filtering logic:
+
 ```dart
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:practae/di.dart';
 import 'package:practae/enums/cubit_status.dart';
-import 'package:practae/shared/data/repositories/learn_plan_repository.dart';
-import 'package:practae/shared/domain/models/learn_plan_model.dart';
+import 'package:practae/shared/data/repositories/practae_repository.dart';
+import 'package:practae/shared/domain/models/practae_model.dart';
+import 'package:practae/shared/domain/enums/practae_progress.dart';
 
-part 'learn_plan_state.dart';
+part 'todays_state.dart';
 
-class LearnPlanBloc extends Cubit<LearnPlanState> {
-  LearnPlanBloc() : super(const LearnPlanState(plans: [], status: CubitStatus.initial));
+class TodaysBloc extends Cubit<TodaysState> {
+  TodaysBloc()
+      : super(const TodaysState(
+          currentPractae: [],
+          upcomingPractae: [],
+          pastPractae: [],
+          status: CubitStatus.initial,
+        ));
 
-  final _repo = gi<LearnPlanRepository>();
+  final _repo = gi<PractaeRepository>();
 
-  Future<void> loadPlans() async {
+  Future<void> loadTodaysSections() async {
     emit(state.copyWith(status: CubitStatus.loading));
-    final plans = _repo.getAll();
-    emit(state.copyWith(plans: plans, status: CubitStatus.success));
-  }
-
-  Future<void> createPlan(LearnPlanModel plan) async {
-    await _repo.create(plan);
-    await loadPlans();
-  }
-
-  Future<void> deletePlan(String id) async {
-    await _repo.delete(id);
-    await loadPlans();
-  }
-}
-```
-
----
-
-### 2. Demo LearnPlan Helper (`lib/shared/utils/demo_data.dart`)
-
-```dart
-import 'package:practae/shared/domain/enums/chat_type.dart';
-import 'package:practae/shared/domain/models/ai_summary_model.dart';
-import 'package:practae/shared/domain/models/chat_history_model.dart';
-import 'package:practae/shared/domain/models/display_time_model.dart';
-import 'package:practae/shared/domain/models/learn_plan_model.dart';
-import 'package:practae/shared/domain/models/roadmap_model.dart';
-import 'package:practae/shared/domain/models/section_roadmap_model.dart';
-import 'package:uuid/uuid.dart';
-
-class DemoData {
-  static LearnPlanModel createDemoLearnPlan() {
-    final uuid = const Uuid();
-    return LearnPlanModel(
-      id: uuid.v4(),
-      title: 'Learn Flutter Basics',
-      chats: [
-        ChatHistoryModel(
-          id: uuid.v4(),
-          chatType: ChatType.user,
-          message: 'I want to learn Flutter',
-        ),
-        ChatHistoryModel(
-          id: uuid.v4(),
-          chatType: ChatType.ai,
-          message: 'Great choice! Let me create a learning plan for you.',
-        ),
-      ],
-      summary: const AISummaryModel(
-        summary: 'A comprehensive guide to Flutter development',
-        important: 'Focus on widgets and state management',
-      ),
-      displayTime: DisplayTimeModel(
-        startDateTime: DateTime.now(),
-        recurrenceRule: 'FREQ=DAILY',
-        endDate: DateTime.now().add(const Duration(days: 30)),
-      ),
-      viewSummary: 'Everyday • 30 days',
-      roadmap: [
-        SectionRoadmapModel(
-          id: uuid.v4(),
-          title: 'Getting Started',
-          desc: 'Setup and basics',
-          roadmaps: [
-            RoadmapModel(id: uuid.v4(), title: 'Install Flutter SDK', desc: 'Download and configure Flutter'),
-            RoadmapModel(id: uuid.v4(), title: 'Create First App', desc: 'Build hello world app'),
-          ],
-        ),
-        SectionRoadmapModel(
-          id: uuid.v4(),
-          title: 'Widgets Deep Dive',
-          desc: 'Understanding Flutter widgets',
-          roadmaps: [
-            RoadmapModel(id: uuid.v4(), title: 'Stateless Widgets', desc: 'Immutable UI components'),
-            RoadmapModel(id: uuid.v4(), title: 'Stateful Widgets', desc: 'Dynamic UI with state'),
-          ],
-        ),
-      ],
-      streakCount: 0,
-    );
+    
+    final allPractae = _repo.getAll();
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    
+    // Filter current practae (today's date, time has passed)
+    final current = allPractae.where((p) {
+      final practaeDate = DateTime(p.date.year, p.date.month, p.date.day);
+      final isSameDay = practaeDate.isAtSameMomentAs(today);
+      final hasStarted = p.date.isBefore(now);
+      
+      return isSameDay && hasStarted && 
+             (p.progress == PractaeProgress.inProgress || 
+              p.progress == PractaeProgress.notStarted);
+    }).toList();
+    
+    // Filter upcoming practae (today's date, time hasn't passed)
+    final upcoming = allPractae.where((p) {
+      final practaeDate = DateTime(p.date.year, p.date.month, p.date.day);
+      final isSameDay = practaeDate.isAtSameMomentAs(today);
+      final notStarted = p.date.isAfter(now);
+      
+      return isSameDay && notStarted && 
+             (p.progress == PractaeProgress.inProgress || 
+              p.progress == PractaeProgress.notStarted);
+    }).toList();
+    
+    // Filter past practae (before today)
+    final past = allPractae.where((p) {
+      final practaeDate = DateTime(p.date.year, p.date.month, p.date.day);
+      return practaeDate.isBefore(today) && 
+             (p.progress == PractaeProgress.inProgress || 
+              p.progress == PractaeProgress.notStarted);
+    }).toList();
+    
+    emit(state.copyWith(
+      currentPractae: current,
+      upcomingPractae: upcoming,
+      pastPractae: past,
+      status: CubitStatus.success,
+    ));
   }
 }
 ```
 
----
+### 3. Home Page UI
+**File**: `lib/features/home/home_page.dart` (or similar)
 
-## Files to Modify
+Create sections in the UI:
 
-### 3. Update `chat_screen.dart`
-
-Add create button to AppBar actions:
 ```dart
-appBar: AppBar(
-  // ... existing code
-  actions: [
-    IconButton(
-      icon: const Icon(Icons.add_circle_outline, color: AppColors.coral, size: 28),
-      onPressed: () {
-        context.read<LearnPlanBloc>().createPlan(DemoData.createDemoLearnPlan());
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Demo plan created!'),
-            backgroundColor: AppColors.coral,
-          ),
-        );
-      },
-    ),
-    const SizedBox(width: 8),
-  ],
-),
-```
-
----
-
-### 4. Update `plan_section.dart`
-
-Replace hardcoded cards with BlocBuilder:
-```dart
-class PlanSection extends StatelessWidget {
-  const PlanSection({super.key});
-
+class _TodaysSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<LearnPlanBloc, LearnPlanState>(
+    return BlocBuilder<TodaysBloc, TodaysState>(
       builder: (context, state) {
         if (state.status == CubitStatus.loading) {
-          return const SliverToBoxAdapter(
-            child: Center(child: CircularProgressIndicator()),
-          );
+          return Center(child: CircularProgressIndicator());
         }
-        if (state.plans.isEmpty) {
-          return SliverToBoxAdapter(child: _EmptyPlanState());
-        }
-        return SliverList(
-          delegate: SliverChildBuilderDelegate(
-            (context, index) {
-              final plan = state.plans[index];
-              return Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
-                child: PlanCard(
-                  id: plan.id,
-                  title: plan.title,
-                  subtitle: plan.viewSummary,
-                  onTap: () => context.push(AppRoute.planDetail.route(id: plan.id)),
-                ),
-              );
-            },
-            childCount: state.plans.length,
-          ),
+        
+        return Column(
+          children: [
+            // Current Section
+            if (state.currentPractae.isNotEmpty) ...[
+              _SectionHeader(title: 'Current'),
+              SizedBox(height: 12),
+              ...state.currentPractae.map((p) => _PractaeCard(practae: p)),
+            ],
+            
+            // Upcoming Section
+            if (state.upcomingPractae.isNotEmpty) ...[
+              SizedBox(height: 24),
+              _SectionHeader(title: 'Upcoming'),
+              SizedBox(height: 12),
+              ...state.upcomingPractae.map((p) => _PractaeCard(practae: p)),
+            ],
+            
+            // Past Section
+            if (state.pastPractae.isNotEmpty) ...[
+              SizedBox(height: 24),
+              _SectionHeader(title: 'Past'),
+              SizedBox(height: 12),
+              ...state.pastPractae.map((p) => _PractaeCard(practae: p)),
+            ],
+          ],
         );
       },
     );
   }
 }
 
-class _EmptyPlanState extends StatelessWidget {
+class _SectionHeader extends StatelessWidget {
+  final String title;
+  
+  const _SectionHeader({required this.title});
+  
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(40),
-        child: Column(
-          children: [
-            Icon(Icons.calendar_today_outlined, size: 64, color: AppColors.gray50),
-            const SizedBox(height: 16),
-            Text('No plans yet', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: AppColors.darkGray6)),
-            const SizedBox(height: 8),
-            Text('Start a chat to create your first learning plan', style: TextStyle(color: AppColors.darkGray7), textAlign: TextAlign.center),
-          ],
+    return Row(
+      children: [
+        Text(
+          title,
+          style: AppFonts.bodySmall().copyWith(
+            color: AppColors.dark200,
+            fontWeight: FontWeight.w600,
+          ),
         ),
+      ],
+    );
+  }
+}
+
+class _PractaeCard extends StatelessWidget {
+  final PractaeModel practae;
+  
+  const _PractaeCard({required this.practae});
+  
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: EdgeInsets.only(bottom: 12),
+      padding: EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.dark200,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(practae.title, style: AppFonts.bodySmall()),
+          SizedBox(height: 8),
+          Text(
+            _formatTime(practae.date),
+            style: AppFonts.caption().copyWith(color: AppColors.dark200),
+          ),
+        ],
       ),
     );
+  }
+  
+  String _formatTime(DateTime date) {
+    // Format time logic
+    return '${date.hour}:${date.minute.toString().padLeft(2, '0')}';
   }
 }
 ```
 
----
+## Edge Cases & Considerations
 
-### 5. Provide BLoC at App Level (`lib/app/app.dart`)
-
-Wrap MaterialApp with BlocProvider:
-```dart
-BlocProvider<LearnPlanBloc>(
-  create: (_) => LearnPlanBloc()..loadPlans(),
-  child: MaterialApp.router(...),
-),
-```
-
----
-
-## Implementation Order
-
-1. Create `lib/features/plan/blocs/learn_plan_state.dart`
-2. Create `lib/features/plan/blocs/learn_plan_bloc.dart`
-3. Create `lib/shared/utils/demo_data.dart`
-4. Modify `lib/features/chat/screens/chat_screen.dart` - add create button
-5. Modify `lib/features/home/sections/plan_section.dart` - use BlocBuilder
-6. Modify `lib/app/app.dart` - provide LearnPlanBloc
-
----
+1. **Empty States**: Show appropriate messages when sections are empty
+2. **Time Comparison**: Use precise DateTime comparison to avoid timezone issues
+3. **Sorting**: Sort practae by time within each section
+4. **Performance**: Consider caching filtered lists if performance becomes an issue
+5. **Real-time Updates**: Practae should move between sections as time passes
+6. **Progress Filter**: Only show practae that are not completed
 
 ## Expected Behavior
 
-1. User opens chat screen → sees "+" button in top-right AppBar
-2. User taps "+" → demo LearnPlan created → snackbar confirms
-3. User navigates to Home → Plan tab → sees new plan in list
-4. Empty state shown when no plans exist
-
----
-
-Review the plan above. Say **'proceed'**, **'start now'**, or **'lezgo'** to begin implementation.
+1. On home page load, fetch all practae and categorize them
+2. Display sections with headers
+3. Each section shows relevant practae cards
+4. Cards show title, time, and other relevant info
+5. Sections dynamically update based on current time
