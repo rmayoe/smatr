@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:practae/features/plan/blocs/learn_plan_bloc.dart';
 import 'package:practae/shared/utils/app_colors.dart';
+import 'package:practae/shared/utils/demo_data.dart';
 
 class ChatScreen extends StatefulWidget {
   const ChatScreen({super.key});
@@ -83,6 +86,28 @@ class _ChatScreenState extends State<ChatScreen> {
             ),
           ],
         ),
+        actions: [
+          IconButton(
+            icon: const Icon(
+              Icons.add_circle_outline,
+              color: AppColors.coral,
+              size: 28,
+            ),
+            onPressed: () {
+              context.read<LearnPlanBloc>().createPlan(
+                    DemoData.createDemoLearnPlan(),
+                  );
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text('Demo plan created!'),
+                  backgroundColor: AppColors.coral,
+                  behavior: SnackBarBehavior.floating,
+                ),
+              );
+            },
+          ),
+          const SizedBox(width: 8),
+        ],
       ),
       body: Column(
         children: [

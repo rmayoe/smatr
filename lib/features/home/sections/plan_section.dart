@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:practae/enums/cubit_status.dart';
+import 'package:practae/features/plan/blocs/learn_plan_bloc.dart';
 import 'package:practae/routing/routes/route.dart';
 import 'package:practae/shared/utils/app_colors.dart';
 
@@ -8,35 +11,92 @@ class PlanSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SliverList(
-      delegate: SliverChildListDelegate([
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20),
-          child: PlanCard(
-            id: '1',
-            title: 'Basic Plan',
-            subtitle: 'Everyday',
-            onTap: () => context.push(AppRoute.planDetail.route(id: '1')),
-          ),
-        ),
+    return BlocBuilder<LearnPlanBloc, LearnPlanState>(
+      builder: (context, state) {
+        if (state.status == CubitStatus.loading) {
+          return const SliverToBoxAdapter(
+            child: Padding(
+              padding: EdgeInsets.all(40),
+              child: Center(
+                child: CircularProgressIndicator(color: AppColors.coral),
+              ),
+            ),
+          );
+        }
 
-        const SizedBox(height: 12),
+        if (state.plans.isEmpty) {
+          return const SliverToBoxAdapter(child: _EmptyPlanState());
+        }
 
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20),
-          child: PlanCard(
-            id: '2',
-            title: 'Advanced Plan',
-            subtitle: 'Weekly',
-            onTap: () => context.push(AppRoute.planDetail.route(id: '2')),
+        return SliverList(
+          delegate: SliverChildBuilderDelegate(
+            (context, index) {
+              final plan = state.plans[index];
+              return Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
+                child: PlanCard(
+                  id: plan.id,
+                  title: plan.title,
+                  subtitle: plan.viewSummary,
+                  onTap: () => context.push(AppRoute.planDetail.route(id: plan.id)),
+                ),
+              );
+            },
+            childCount: state.plans.length,
           ),
-        ),
-      ]),
+        );
+      },
     );
   }
 }
 
-// Plan Card Widget
+class _EmptyPlanState extends StatelessWidget {
+  const _EmptyPlanState();
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(40),
+        child: Column(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(24),
+              decoration: BoxDecoration(
+                color: AppColors.coral.withOpacity(0.1),
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.calendar_today_outlined,
+                size: 48,
+                color: AppColors.coral,
+              ),
+            ),
+            const SizedBox(height: 20),
+            const Text(
+              'No plans yet',
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.w700,
+                color: AppColors.darkGray6,
+              ),
+            ),
+            const SizedBox(height: 8),
+            const Text(
+              'Start a chat to create your first learning plan',
+              style: TextStyle(
+                fontSize: 14,
+                color: AppColors.darkGray7,
+              ),
+              textAlign: TextAlign.center,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class PlanCard extends StatelessWidget {
   final String id;
   final String title;
@@ -77,7 +137,7 @@ class PlanCard extends StatelessWidget {
                 children: [
                   Text(
                     title,
-                    style: TextStyle(
+                    style: const TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w700,
                       color: AppColors.darkGray6,
@@ -86,7 +146,7 @@ class PlanCard extends StatelessWidget {
                   const SizedBox(height: 6),
                   Text(
                     subtitle,
-                    style: TextStyle(
+                    style: const TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w500,
                       color: AppColors.darkGray7,
@@ -103,7 +163,7 @@ class PlanCard extends StatelessWidget {
                 color: AppColors.lightGrey7,
                 border: Border.all(color: AppColors.gray50, width: 1),
               ),
-              child: Icon(
+              child: const Icon(
                 Icons.chevron_right_rounded,
                 color: AppColors.darkGray7,
                 size: 24,
