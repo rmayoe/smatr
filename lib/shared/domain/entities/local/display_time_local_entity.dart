@@ -1,5 +1,6 @@
 import 'package:hive/hive.dart';
 import 'package:practae/shared/domain/models/display_time_model.dart';
+import 'package:practae/shared/domain/models/schedule_config.dart';
 
 part 'display_time_local_entity.g.dart';
 
@@ -14,11 +15,7 @@ class DisplayTimeLocalEntity {
   @HiveField(2)
   final DateTime? endDate;
 
-  DisplayTimeLocalEntity({
-    required this.startDateTime,
-    this.recurrenceRule,
-    this.endDate,
-  });
+  DisplayTimeLocalEntity({required this.startDateTime, this.recurrenceRule, this.endDate});
 
   factory DisplayTimeLocalEntity.fromModel(DisplayTimeModel model) {
     return DisplayTimeLocalEntity(
@@ -31,7 +28,9 @@ class DisplayTimeLocalEntity {
   DisplayTimeModel toModel() {
     return DisplayTimeModel(
       startDateTime: startDateTime,
-      recurrenceRule: recurrenceRule,
+      schedule: recurrenceRule != null
+          ? ScheduleConfig.fromRRule(recurrenceRule!)
+          : const ScheduleConfig(),
       endDate: endDate,
     );
   }

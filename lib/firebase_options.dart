@@ -25,15 +25,9 @@ class DefaultFirebaseOptions {
       case TargetPlatform.iOS:
         return ios;
       case TargetPlatform.macOS:
-        throw UnsupportedError(
-          'DefaultFirebaseOptions have not been configured for macos - '
-          'you can reconfigure this by running the FlutterFire CLI again.',
-        );
+        return macos;
       case TargetPlatform.windows:
-        throw UnsupportedError(
-          'DefaultFirebaseOptions have not been configured for windows - '
-          'you can reconfigure this by running the FlutterFire CLI again.',
-        );
+        return windows;
       case TargetPlatform.linux:
         throw UnsupportedError(
           'DefaultFirebaseOptions have not been configured for linux - '
@@ -73,4 +67,25 @@ class DefaultFirebaseOptions {
     iosClientId: '804356479846-ucmh86cbfcalkk8sgmltghggpfs5mmmk.apps.googleusercontent.com',
     iosBundleId: 'com.blinp.practae',
   );
+
+  static const FirebaseOptions macos = FirebaseOptions(
+    apiKey: 'AIzaSyBA0GCPqO-wXYJRQA1gw0gniCNidfpOrrw',
+    appId: '1:804356479846:ios:5199b7c32e89efa0bd06a7',
+    messagingSenderId: '804356479846',
+    projectId: 'practaelearn',
+    storageBucket: 'practaelearn.firebasestorage.app',
+    iosClientId: '804356479846-ucmh86cbfcalkk8sgmltghggpfs5mmmk.apps.googleusercontent.com',
+    iosBundleId: 'com.blinp.practae',
+  );
+
+  static const FirebaseOptions windows = FirebaseOptions(
+    apiKey: 'AIzaSyCNZXekqyAppnj5-CFRaPl93HryNk3h2m4',
+    appId: '1:804356479846:web:fda9866d84da8926bd06a7',
+    messagingSenderId: '804356479846',
+    projectId: 'practaelearn',
+    authDomain: 'practaelearn.firebaseapp.com',
+    storageBucket: 'practaelearn.firebasestorage.app',
+    measurementId: 'G-Z83YSJYSC0',
+  );
+
 }

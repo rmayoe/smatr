@@ -29,6 +29,13 @@
             {
               "client_id": "804356479846-llpkessdbp68d59ij3ghkb4ikc84a8tb.apps.googleusercontent.com",
               "client_type": 3
+            },
+            {
+              "client_id": "804356479846-ucmh86cbfcalkk8sgmltghggpfs5mmmk.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.blinp.practae"
+              }
             }
           ]
         }

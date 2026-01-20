@@ -1,15 +1,18 @@
 import 'package:equatable/equatable.dart';
 import 'package:practae/shared/domain/enums/practae_progress.dart';
-import 'package:practae/shared/domain/models/content_model.dart';
+import 'package:practae/shared/domain/models/content_data.dart';
 
 class PractaeModel with EquatableMixin {
   final String id;
   final String title;
   final String toLearn;
-  final ContentModel content;
+  final ContentData content;
   final Duration duration;
   final DateTime date;
   final PractaeProgress progress;
+
+  /// Reference to the LearnPlan that generated this practae
+  final String? learnPlanId;
 
   const PractaeModel({
     required this.id,
@@ -19,16 +22,18 @@ class PractaeModel with EquatableMixin {
     required this.duration,
     required this.date,
     required this.progress,
+    this.learnPlanId,
   });
 
   PractaeModel copyWith({
     String? id,
     String? title,
     String? toLearn,
-    ContentModel? content,
+    ContentData? content,
     Duration? duration,
     DateTime? date,
     PractaeProgress? progress,
+    String? learnPlanId,
   }) {
     return PractaeModel(
       id: id ?? this.id,
@@ -38,9 +43,10 @@ class PractaeModel with EquatableMixin {
       duration: duration ?? this.duration,
       date: date ?? this.date,
       progress: progress ?? this.progress,
+      learnPlanId: learnPlanId ?? this.learnPlanId,
     );
   }
 
   @override
-  List<Object?> get props => [id, title, toLearn, content, duration, date, progress];
+  List<Object?> get props => [id, title, toLearn, content, duration, date, progress, learnPlanId];
 }

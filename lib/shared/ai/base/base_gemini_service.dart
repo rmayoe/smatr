@@ -101,6 +101,12 @@ abstract class BaseGeminiService {
         (e) => e.name == call.name,
         orElse: () => EmptyFunctionCall(),
       );
+
+      // Skip client-side functions - they're handled by the UI
+      if (function.isClientSide) {
+        continue;
+      }
+
       final result = await function.handleCall(call.args);
       await sendFunctionResponse(call.name, result);
     }

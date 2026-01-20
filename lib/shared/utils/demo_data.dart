@@ -4,6 +4,7 @@ import 'package:practae/shared/domain/models/chat_history_model.dart';
 import 'package:practae/shared/domain/models/display_time_model.dart';
 import 'package:practae/shared/domain/models/learn_plan_model.dart';
 import 'package:practae/shared/domain/models/roadmap_model.dart';
+import 'package:practae/shared/domain/models/schedule_config.dart';
 import 'package:practae/shared/domain/models/section_roadmap_model.dart';
 import 'package:uuid/uuid.dart';
 
@@ -31,7 +32,7 @@ class DemoData {
       ),
       displayTime: DisplayTimeModel(
         startDateTime: DateTime.now(),
-        recurrenceRule: 'FREQ=DAILY',
+        schedule: ScheduleConfig.daily(),
         endDate: DateTime.now().add(const Duration(days: 30)),
       ),
       viewSummary: 'Everyday • 30 days',
@@ -46,11 +47,7 @@ class DemoData {
               title: 'Install Flutter SDK',
               desc: 'Download and configure Flutter',
             ),
-            RoadmapModel(
-              id: uuid.v4(),
-              title: 'Create First App',
-              desc: 'Build hello world app',
-            ),
+            RoadmapModel(id: uuid.v4(), title: 'Create First App', desc: 'Build hello world app'),
           ],
         ),
         SectionRoadmapModel(
@@ -63,11 +60,7 @@ class DemoData {
               title: 'Stateless Widgets',
               desc: 'Immutable UI components',
             ),
-            RoadmapModel(
-              id: uuid.v4(),
-              title: 'Stateful Widgets',
-              desc: 'Dynamic UI with state',
-            ),
+            RoadmapModel(id: uuid.v4(), title: 'Stateful Widgets', desc: 'Dynamic UI with state'),
           ],
         ),
       ],

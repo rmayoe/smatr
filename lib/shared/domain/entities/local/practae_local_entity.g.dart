@@ -24,13 +24,14 @@ class PractaeLocalEntityAdapter extends TypeAdapter<PractaeLocalEntity> {
       durationMinutes: fields[4] as int,
       date: fields[5] as DateTime,
       progressIndex: fields[6] as int,
+      learnPlanId: fields[7] as String?,
     );
   }
 
   @override
   void write(BinaryWriter writer, PractaeLocalEntity obj) {
     writer
-      ..writeByte(7)
+      ..writeByte(8)
       ..writeByte(0)
       ..write(obj.id)
       ..writeByte(1)
@@ -44,7 +45,9 @@ class PractaeLocalEntityAdapter extends TypeAdapter<PractaeLocalEntity> {
       ..writeByte(5)
       ..write(obj.date)
       ..writeByte(6)
-      ..write(obj.progressIndex);
+      ..write(obj.progressIndex)
+      ..writeByte(7)
+      ..write(obj.learnPlanId);
   }
 
   @override

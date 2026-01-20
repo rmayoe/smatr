@@ -9,7 +9,7 @@ import 'package:practae/shared/domain/entities/local/practae_local_entity.dart';
 import 'package:practae/shared/domain/enums/practae_progress.dart';
 import 'package:practae/shared/domain/models/practae_model.dart';
 
-bool _mock = true;
+bool _mock = false;
 
 class PractaeRepository {
   final DatastoreBox<PractaeLocalEntity> _box;
@@ -57,5 +57,49 @@ class PractaeRepository {
 
   List<PractaeModel> getAll() {
     return _box.getAll().map((e) => e.toModel()).toList();
+  }
+
+  /// Get the upcoming (pre-generated) practae for a specific learn plan
+  PractaeModel? getUpcomingForPlan(String learnPlanId) {
+    final allPractae = getAll();
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+
+    // Find practae for this plan that is scheduled for today or future
+    // and not yet completed
+    return allPractae
+        .where((p) {
+          if (p.learnPlanId != learnPlanId) return false;
+          final practaeDate = DateTime(p.date.year, p.date.month, p.date.day);
+          final isNotPast = !practaeDate.isBefore(today);
+          final notCompleted = p.progress != PractaeProgress.completed;
+          return isNotPast && notCompleted;
+        })
+        .fold<PractaeModel?>(null, (nearest, p) {
+          if (nearest == null) return p;
+          return p.date.isBefore(nearest.date) ? p : nearest;
+        });
+  }
+
+  /// Delete all practae for a specific learn plan
+  Future<void> deleteAllForPlan(String learnPlanId) async {
+    final allPractae = getAll();
+    for (final practae in allPractae) {
+      if (practae.learnPlanId == learnPlanId) {
+        await delete(practae.id);
+      }
+    }
+  }
+
+  /// Get today's practae (scheduled for today)
+  List<PractaeModel> getTodaysPractae() {
+    final allPractae = getAll();
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+
+    return allPractae.where((p) {
+      final practaeDate = DateTime(p.date.year, p.date.month, p.date.day);
+      return practaeDate.isAtSameMomentAs(today);
+    }).toList();
   }
 }

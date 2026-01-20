@@ -28,6 +28,9 @@ class PractaeLocalEntity {
   @HiveField(6)
   final int progressIndex;
 
+  @HiveField(7)
+  final String? learnPlanId;
+
   PractaeLocalEntity({
     required this.id,
     required this.title,
@@ -36,6 +39,7 @@ class PractaeLocalEntity {
     required this.durationMinutes,
     required this.date,
     required this.progressIndex,
+    this.learnPlanId,
   });
 
   factory PractaeLocalEntity.fromModel(PractaeModel model) {
@@ -47,6 +51,7 @@ class PractaeLocalEntity {
       durationMinutes: model.duration.inMinutes,
       date: model.date,
       progressIndex: model.progress.index,
+      learnPlanId: model.learnPlanId,
     );
   }
 
@@ -59,6 +64,7 @@ class PractaeLocalEntity {
       duration: Duration(minutes: durationMinutes),
       date: date,
       progress: PractaeProgress.values[progressIndex],
+      learnPlanId: learnPlanId,
     );
   }
 }

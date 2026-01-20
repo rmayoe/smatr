@@ -44,6 +44,7 @@ flutter:
   assets:
     - assets/images/
     - assets/board_icons/
+    - assets/prompts/
 
   fonts:
     - family: Poppins

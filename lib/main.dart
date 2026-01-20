@@ -4,6 +4,7 @@ import 'package:practae/app/app.dart';
 import 'package:practae/di.dart';
 import 'package:practae/firebase_options.dart';
 import 'package:practae/shared/data/datasource/hive/datastore.dart';
+import 'package:practae/shared/services/practae_generation_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -12,6 +13,10 @@ void main() async {
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
   await configureDependencies();
+
+  // Pre-generate practae for all plans on app startup
+  final generationService = gi<PractaeGenerationService>();
+  generationService.ensureAllPlansHaveUpcomingPractae();
 
   runApp(const MyApp());
 }

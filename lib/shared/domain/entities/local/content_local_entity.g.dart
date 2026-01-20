@@ -18,21 +18,27 @@ class ContentLocalEntityAdapter extends TypeAdapter<ContentLocalEntity> {
     };
     return ContentLocalEntity(
       id: fields[0] as String,
-      viewTypeIndex: fields[1] as int,
-      sections: (fields[2] as List).cast<SectionLocalEntity>(),
+      contentTypeIndex: fields[1] as int,
+      sections: (fields[2] as List?)?.cast<SectionLocalEntity>(),
+      articleTitle: fields[3] as String?,
+      articleBody: fields[4] as String?,
     );
   }
 
   @override
   void write(BinaryWriter writer, ContentLocalEntity obj) {
     writer
-      ..writeByte(3)
+      ..writeByte(5)
       ..writeByte(0)
       ..write(obj.id)
       ..writeByte(1)
-      ..write(obj.viewTypeIndex)
+      ..write(obj.contentTypeIndex)
       ..writeByte(2)
-      ..write(obj.sections);
+      ..write(obj.sections)
+      ..writeByte(3)
+      ..write(obj.articleTitle)
+      ..writeByte(4)
+      ..write(obj.articleBody);
   }
 
   @override

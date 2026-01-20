@@ -1,19 +1,34 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:practae/features/plan/blocs/learn_plan_bloc.dart';
+import 'package:practae/di.dart';
+import 'package:practae/enums/cubit_status.dart';
+import 'package:practae/features/chat/logic/plan_chat_cubit.dart';
+import 'package:practae/features/chat/models/chat_message_model.dart';
+import 'package:practae/features/plan/services/draft_plan_service.dart';
+import 'package:practae/shared/ai/services/plan_chat_service.dart';
 import 'package:practae/shared/utils/app_colors.dart';
-import 'package:practae/shared/utils/demo_data.dart';
 
-class ChatScreen extends StatefulWidget {
+class ChatScreen extends StatelessWidget {
   const ChatScreen({super.key});
 
   @override
-  State<ChatScreen> createState() => _ChatScreenState();
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (context) => PlanChatCubit(PlanChatService())..initialize(),
+      child: const _ChatScreenContent(),
+    );
+  }
 }
 
-class _ChatScreenState extends State<ChatScreen> {
+class _ChatScreenContent extends StatefulWidget {
+  const _ChatScreenContent();
+
+  @override
+  State<_ChatScreenContent> createState() => _ChatScreenContentState();
+}
+
+class _ChatScreenContentState extends State<_ChatScreenContent> {
   final TextEditingController _messageController = TextEditingController();
-  final List<ChatMessage> _messages = [];
   final ScrollController _scrollController = ScrollController();
 
   @override
@@ -27,12 +42,13 @@ class _ChatScreenState extends State<ChatScreen> {
     final text = _messageController.text.trim();
     if (text.isEmpty) return;
 
-    setState(() {
-      _messages.add(ChatMessage(text: text, isUser: true));
-    });
+    context.read<PlanChatCubit>().sendMessage(text);
     _messageController.clear();
 
-    // Scroll to bottom
+    _scrollToBottom();
+  }
+
+  void _scrollToBottom() {
     Future.delayed(const Duration(milliseconds: 100), () {
       if (_scrollController.hasClients) {
         _scrollController.animateTo(
@@ -46,219 +62,114 @@ class _ChatScreenState extends State<ChatScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.lightGrey9,
-      appBar: AppBar(
-        backgroundColor: AppColors.white,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: AppColors.darkGray6),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-        title: const Row(
-          children: [
-            CircleAvatar(
-              radius: 18,
+    return BlocListener<PlanChatCubit, PlanChatState>(
+      listenWhen: (previous, current) => previous.createdPlanId != current.createdPlanId,
+      listener: (context, state) {
+        if (state.createdPlanId != null) {
+          // Plan is already saved by CreatePlanFunction - just show success and navigate
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Learning plan created successfully!'),
               backgroundColor: AppColors.coral,
-              child: Icon(Icons.smart_toy_rounded, color: AppColors.white, size: 20),
+              behavior: SnackBarBehavior.floating,
             ),
-            SizedBox(width: 12),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Practae AI',
-                  style: TextStyle(
-                    color: AppColors.darkGray6,
-                    fontWeight: FontWeight.w700,
-                    fontSize: 16,
-                  ),
-                ),
-                Text(
-                  'Online',
-                  style: TextStyle(
-                    color: AppColors.onlineGreen,
-                    fontWeight: FontWeight.w500,
-                    fontSize: 12,
-                  ),
-                ),
-              ],
+          );
+          Navigator.of(context).pop();
+        }
+      },
+      child: Scaffold(
+        backgroundColor: AppColors.white,
+        appBar: AppBar(
+          backgroundColor: AppColors.white,
+          elevation: 0,
+          centerTitle: false,
+          leading: IconButton(
+            icon: const Icon(Icons.menu, color: AppColors.darkGray6),
+            onPressed: () => Navigator.of(context).pop(),
+          ),
+          title: const Text(
+            'Practae',
+            style: TextStyle(color: AppColors.darkGray6, fontWeight: FontWeight.w600, fontSize: 18),
+          ),
+          actions: [
+            IconButton(
+              icon: const Icon(Icons.edit_square, color: AppColors.darkGray6),
+              onPressed: () {},
+            ),
+            IconButton(
+              icon: const Icon(Icons.more_horiz, color: AppColors.darkGray6),
+              onPressed: () {},
             ),
           ],
         ),
-        actions: [
-          IconButton(
-            icon: const Icon(
-              Icons.add_circle_outline,
-              color: AppColors.coral,
-              size: 28,
-            ),
-            onPressed: () {
-              context.read<LearnPlanBloc>().createPlan(
-                    DemoData.createDemoLearnPlan(),
-                  );
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Demo plan created!'),
-                  backgroundColor: AppColors.coral,
-                  behavior: SnackBarBehavior.floating,
-                ),
-              );
-            },
-          ),
-          const SizedBox(width: 8),
-        ],
-      ),
-      body: Column(
-        children: [
-          Expanded(
-            child: _messages.isEmpty
-                ? _buildEmptyState()
-                : ListView.builder(
+        body: Column(
+          children: [
+            Expanded(
+              child: BlocBuilder<PlanChatCubit, PlanChatState>(
+                builder: (context, state) {
+                  if (state.status == CubitStatus.loading) {
+                    return const Center(child: CircularProgressIndicator(color: AppColors.coral));
+                  }
+
+                  if (state.status == CubitStatus.error) {
+                    return const Center(
+                      child: Text(
+                        'Failed to initialize chat',
+                        style: TextStyle(color: AppColors.darkGray7),
+                      ),
+                    );
+                  }
+
+                  if (state.messages.isEmpty) {
+                    return const _EmptyState();
+                  }
+
+                  return ListView.builder(
                     controller: _scrollController,
                     padding: const EdgeInsets.all(16),
-                    itemCount: _messages.length,
+                    itemCount: state.messages.length,
                     itemBuilder: (context, index) {
-                      return _buildMessageBubble(_messages[index]);
+                      return _MessageBubble(message: state.messages[index]);
                     },
-                  ),
-          ),
-          _buildInputArea(),
-        ],
+                  );
+                },
+              ),
+            ),
+            _InputArea(controller: _messageController, onSend: _sendMessage),
+          ],
+        ),
       ),
     );
   }
+}
 
-  Widget _buildEmptyState() {
+class _EmptyState extends StatelessWidget {
+  const _EmptyState();
+
+  @override
+  Widget build(BuildContext context) {
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Container(
-            padding: const EdgeInsets.all(24),
+            width: 60,
+            height: 60,
             decoration: BoxDecoration(
-              color: AppColors.coral.withOpacity(0.1),
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(
-              Icons.chat_bubble_outline_rounded,
-              size: 48,
-              color: AppColors.coral,
-            ),
-          ),
-          const SizedBox(height: 20),
-          const Text(
-            'Start a conversation',
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.w700,
               color: AppColors.darkGray6,
+              borderRadius: BorderRadius.circular(30),
             ),
+            child: const Icon(Icons.auto_awesome, size: 28, color: AppColors.white),
+          ),
+          const SizedBox(height: 24),
+          const Text(
+            'Hey there! 👋',
+            style: TextStyle(fontSize: 24, fontWeight: FontWeight.w600, color: AppColors.darkGray6),
           ),
           const SizedBox(height: 8),
           const Text(
-            'Ask me anything to get started!',
-            style: TextStyle(
-              fontSize: 14,
-              color: AppColors.darkGray7,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildMessageBubble(ChatMessage message) {
-    return Align(
-      alignment: message.isUser ? Alignment.centerRight : Alignment.centerLeft,
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 12),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        constraints: BoxConstraints(
-          maxWidth: MediaQuery.of(context).size.width * 0.75,
-        ),
-        decoration: BoxDecoration(
-          color: message.isUser ? AppColors.coral : AppColors.white,
-          borderRadius: BorderRadius.only(
-            topLeft: const Radius.circular(20),
-            topRight: const Radius.circular(20),
-            bottomLeft: Radius.circular(message.isUser ? 20 : 4),
-            bottomRight: Radius.circular(message.isUser ? 4 : 20),
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.black.withOpacity(0.05),
-              blurRadius: 10,
-              offset: const Offset(0, 2),
-            ),
-          ],
-        ),
-        child: Text(
-          message.text,
-          style: TextStyle(
-            fontSize: 15,
-            color: message.isUser ? AppColors.white : AppColors.darkGray6,
-            height: 1.4,
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildInputArea() {
-    return Container(
-      padding: EdgeInsets.only(
-        left: 16,
-        right: 8,
-        top: 12,
-        bottom: MediaQuery.of(context).padding.bottom + 12,
-      ),
-      decoration: BoxDecoration(
-        color: AppColors.white,
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.black.withOpacity(0.05),
-            blurRadius: 10,
-            offset: const Offset(0, -2),
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              decoration: BoxDecoration(
-                color: AppColors.lightGrey9,
-                borderRadius: BorderRadius.circular(24),
-              ),
-              child: TextField(
-                controller: _messageController,
-                decoration: const InputDecoration(
-                  hintText: 'Type a message...',
-                  hintStyle: TextStyle(color: AppColors.darkGray7),
-                  border: InputBorder.none,
-                  contentPadding: EdgeInsets.symmetric(vertical: 12),
-                ),
-                textCapitalization: TextCapitalization.sentences,
-                onSubmitted: (_) => _sendMessage(),
-              ),
-            ),
-          ),
-          const SizedBox(width: 8),
-          Container(
-            decoration: const BoxDecoration(
-              color: AppColors.coral,
-              shape: BoxShape.circle,
-            ),
-            child: IconButton(
-              onPressed: _sendMessage,
-              icon: const Icon(
-                Icons.send_rounded,
-                color: AppColors.white,
-                size: 22,
-              ),
-            ),
+            'What would you like to learn today?',
+            style: TextStyle(fontSize: 16, color: AppColors.darkGray7),
           ),
         ],
       ),
@@ -266,9 +177,276 @@ class _ChatScreenState extends State<ChatScreen> {
   }
 }
 
-class ChatMessage {
-  final String text;
-  final bool isUser;
+class _MessageBubble extends StatelessWidget {
+  const _MessageBubble({required this.message});
 
-  ChatMessage({required this.text, required this.isUser});
+  final ChatMessageModel message;
+
+  @override
+  Widget build(BuildContext context) {
+    if (message.isUser) {
+      return _UserMessage(message: message);
+    } else {
+      return _AIMessage(message: message);
+    }
+  }
+}
+
+class _UserMessage extends StatelessWidget {
+  const _UserMessage({required this.message});
+
+  final ChatMessageModel message;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: Align(
+        alignment: Alignment.centerRight,
+        child: Container(
+          constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.8),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          decoration: BoxDecoration(
+            color: AppColors.lightGrey9,
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: Text(
+            message.text,
+            style: const TextStyle(fontSize: 16, color: AppColors.darkGray6, height: 1.5),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _AIMessage extends StatelessWidget {
+  const _AIMessage({required this.message});
+
+  final ChatMessageModel message;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 32,
+                height: 32,
+                decoration: BoxDecoration(
+                  color: AppColors.darkGray6,
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: const Icon(Icons.auto_awesome, size: 16, color: AppColors.white),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const SizedBox(height: 4),
+                    Text(
+                      message.text,
+                      style: const TextStyle(fontSize: 16, color: AppColors.darkGray6, height: 1.6),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          if (message.options != null && message.options!.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(left: 44, top: 12),
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: message.options!.map((option) {
+                  return OutlinedButton(
+                    onPressed: () {
+                      context.read<PlanChatCubit>().handleOptionSelected(option);
+                    },
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppColors.darkGray6,
+                      side: BorderSide(color: AppColors.darkGray7.withValues(alpha: 0.3)),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                    ),
+                    child: Text(
+                      option,
+                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
+                    ),
+                  );
+                }).toList(),
+              ),
+            ),
+          if (message.showPreview)
+            const Padding(padding: EdgeInsets.only(left: 44, top: 12), child: _PlanPreview()),
+        ],
+      ),
+    );
+  }
+}
+
+class _PlanPreview extends StatelessWidget {
+  const _PlanPreview();
+
+  @override
+  Widget build(BuildContext context) {
+    final draft = gi<DraftPlanService>().draft;
+
+    if (draft == null) {
+      return const SizedBox.shrink();
+    }
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.lightGrey9,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(6),
+                decoration: BoxDecoration(
+                  color: AppColors.darkGray6,
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: const Icon(Icons.description_outlined, color: AppColors.white, size: 16),
+              ),
+              const SizedBox(width: 10),
+              const Text(
+                'Plan Preview',
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.darkGray6,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Text(
+            draft.title,
+            style: const TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
+              color: AppColors.darkGray6,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(draft.viewSummary, style: const TextStyle(fontSize: 14, color: AppColors.darkGray7)),
+          if (draft.roadmap.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Text(
+              '${draft.roadmap.length} sections',
+              style: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w500,
+                color: AppColors.darkGray7,
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _InputArea extends StatelessWidget {
+  const _InputArea({required this.controller, required this.onSend});
+
+  final TextEditingController controller;
+  final VoidCallback onSend;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.only(
+        left: 12,
+        right: 12,
+        top: 12,
+        bottom: MediaQuery.of(context).padding.bottom + 12,
+      ),
+      decoration: const BoxDecoration(color: AppColors.white),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: AppColors.lightGrey9,
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: IconButton(
+              onPressed: () {},
+              icon: const Icon(Icons.add, color: AppColors.darkGray6, size: 22),
+              padding: EdgeInsets.zero,
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Container(
+              constraints: const BoxConstraints(minHeight: 40, maxHeight: 120),
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              decoration: BoxDecoration(
+                color: AppColors.lightGrey9,
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: TextField(
+                controller: controller,
+                maxLines: null,
+                decoration: const InputDecoration(
+                  hintText: 'Ask anything',
+                  hintStyle: TextStyle(color: AppColors.darkGray7, fontSize: 16),
+                  border: InputBorder.none,
+                  contentPadding: EdgeInsets.symmetric(vertical: 10),
+                ),
+                style: const TextStyle(fontSize: 16, color: AppColors.darkGray6),
+                textCapitalization: TextCapitalization.sentences,
+                onSubmitted: (_) => onSend(),
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: AppColors.lightGrey9,
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: IconButton(
+              onPressed: () {},
+              icon: const Icon(Icons.mic_none, color: AppColors.darkGray6, size: 22),
+              padding: EdgeInsets.zero,
+            ),
+          ),
+          const SizedBox(width: 8),
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: AppColors.darkGray6,
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: IconButton(
+              onPressed: onSend,
+              icon: const Icon(Icons.arrow_upward, color: AppColors.white, size: 22),
+              padding: EdgeInsets.zero,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }

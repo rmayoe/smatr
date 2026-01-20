@@ -116,7 +116,7 @@ class MockPractaeDatastore extends DatastoreBox<PractaeLocalEntity> {
       toLearn: toLearn,
       content: ContentLocalEntity(
         id: 'content_$id',
-        viewTypeIndex: 0,
+        contentTypeIndex: 1, // section type
         sections: [
           SectionLocalEntity(
             id: 'section_1',

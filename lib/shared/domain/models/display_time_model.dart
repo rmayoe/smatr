@@ -1,28 +1,35 @@
 import 'package:equatable/equatable.dart';
+import 'package:practae/shared/domain/models/schedule_config.dart';
 
 class DisplayTimeModel with EquatableMixin {
   final DateTime startDateTime;
-  final String? recurrenceRule;
+  final ScheduleConfig schedule;
   final DateTime? endDate;
 
   const DisplayTimeModel({
     required this.startDateTime,
-    this.recurrenceRule,
+    this.schedule = const ScheduleConfig(),
     this.endDate,
   });
 
+  /// Convenience getter for RRule string (backward compatibility)
+  String get recurrenceRule => schedule.toRRule();
+
+  /// Convenience getter for display text
+  String get viewSummary => schedule.toDisplayText();
+
   DisplayTimeModel copyWith({
     DateTime? startDateTime,
-    String? recurrenceRule,
+    ScheduleConfig? schedule,
     DateTime? endDate,
   }) {
     return DisplayTimeModel(
       startDateTime: startDateTime ?? this.startDateTime,
-      recurrenceRule: recurrenceRule ?? this.recurrenceRule,
+      schedule: schedule ?? this.schedule,
       endDate: endDate ?? this.endDate,
     );
   }
 
   @override
-  List<Object?> get props => [startDateTime, recurrenceRule, endDate];
+  List<Object?> get props => [startDateTime, schedule, endDate];
 }
