@@ -1,4 +1,5 @@
 import 'package:practae/shared/domain/models/learn_plan_model.dart';
+import 'package:practae/shared/domain/models/personalize_data_model.dart';
 
 /// Service to manage the draft plan being created through AI chat
 class DraftPlanService {
@@ -19,4 +20,10 @@ class DraftPlanService {
 
   /// Check if a draft exists
   bool get hasDraft => _draftPlan != null;
+
+  /// Update personalization data
+  void updatePersonalization(List<PersonalizeDataModel> personalization) {
+    if (_draftPlan == null) return;
+    _draftPlan = _draftPlan!.copyWith(personalization: personalization);
+  }
 }

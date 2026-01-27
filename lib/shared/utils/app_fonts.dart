@@ -1,6 +1,6 @@
+import 'package:flutter/material.dart';
 import 'package:practae/shared/utils/app_colors.dart';
 import 'package:practae/shared/utils/constants.dart';
-import 'package:flutter/material.dart';
 
 class AppFonts {
   // /// 30 - extraBold
@@ -40,63 +40,32 @@ class AppFonts {
   // }
 
   /// 24 - bold
-  static TextStyle titleLarge({
-    Color? color,
-    FontWeight fontWeight = bold,
-  }) {
-    return _baseTextStyle(
-      color: color,
-      fontSize: 24,
-      fontWeight: fontWeight,
-    );
+  static TextStyle titleLarge({Color? color, FontWeight fontWeight = bold}) {
+    return _baseTextStyle(color: color, fontSize: 24, fontWeight: fontWeight);
   }
 
   /// 17 - bold
-  static TextStyle titleMedium({
-    Color? color,
-    FontWeight fontWeight = bold,
-  }) {
-    return _baseTextStyle(
-      color: color,
-      fontSize: 17,
-      fontWeight: fontWeight,
-    );
+  static TextStyle titleMedium({Color? color, FontWeight fontWeight = bold}) {
+    return _baseTextStyle(color: color, fontSize: 17, fontWeight: fontWeight);
   }
 
   /// 16 - semiBold
-  static TextStyle bodyLarge({
-    Color? color,
-    FontWeight fontWeight = semiBold,
-  }) {
-    return _baseTextStyle(
-      color: color,
-      fontSize: 16,
-      fontWeight: fontWeight,
-    );
+  static TextStyle bodyLarge({Color? color, FontWeight fontWeight = semiBold}) {
+    return _baseTextStyle(color: color, fontSize: 16, fontWeight: fontWeight);
   }
 
   /// 14 - semiBold
-  static TextStyle bodyMedium({
-    Color? color,
-    FontWeight fontWeight = semiBold,
-  }) {
-    return _baseTextStyle(
-      color: color,
-      fontSize: 14,
-      fontWeight: fontWeight,
-    );
+  static TextStyle bodyMedium({Color? color, FontWeight fontWeight = semiBold}) {
+    return _baseTextStyle(color: color, fontSize: 14, fontWeight: fontWeight);
   }
 
   /// 12 - medium
-  static TextStyle bodySmall({
-    Color? color,
-    FontWeight fontWeight = medium,
-  }) {
-    return _baseTextStyle(
-      color: color,
-      fontSize: 12,
-      fontWeight: fontWeight,
-    );
+  static TextStyle bodySmall({Color? color, FontWeight fontWeight = medium}) {
+    return _baseTextStyle(color: color, fontSize: 12, fontWeight: fontWeight);
+  }
+
+  static TextStyle bodyXS({Color? color, FontWeight fontWeight = medium}) {
+    return _baseTextStyle(color: color, fontSize: 11, fontWeight: fontWeight);
   }
 
   static TextStyle _baseTextStyle({

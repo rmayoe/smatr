@@ -8,11 +8,7 @@ import 'package:practae/shared/domain/models/learn_plan_model.dart';
 part 'learn_plan_state.dart';
 
 class LearnPlanBloc extends Cubit<LearnPlanState> {
-  LearnPlanBloc()
-      : super(const LearnPlanState(
-          plans: [],
-          status: CubitStatus.initial,
-        ));
+  LearnPlanBloc() : super(const LearnPlanState(plans: [], status: CubitStatus.initial));
 
   final _repo = gi<LearnPlanRepository>();
 

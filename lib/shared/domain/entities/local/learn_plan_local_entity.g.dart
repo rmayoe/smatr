@@ -25,13 +25,15 @@ class LearnPlanLocalEntityAdapter extends TypeAdapter<LearnPlanLocalEntity> {
       viewSummary: fields[5] as String,
       roadmap: (fields[6] as List).cast<SectionRoadmapLocalEntity>(),
       streakCount: fields[7] as int,
+      completedRoadmapIds:
+          fields[8] == null ? [] : (fields[8] as List).cast<String>(),
     );
   }
 
   @override
   void write(BinaryWriter writer, LearnPlanLocalEntity obj) {
     writer
-      ..writeByte(8)
+      ..writeByte(9)
       ..writeByte(0)
       ..write(obj.id)
       ..writeByte(1)
@@ -47,7 +49,9 @@ class LearnPlanLocalEntityAdapter extends TypeAdapter<LearnPlanLocalEntity> {
       ..writeByte(6)
       ..write(obj.roadmap)
       ..writeByte(7)
-      ..write(obj.streakCount);
+      ..write(obj.streakCount)
+      ..writeByte(8)
+      ..write(obj.completedRoadmapIds);
   }
 
   @override

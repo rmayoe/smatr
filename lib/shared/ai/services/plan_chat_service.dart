@@ -4,6 +4,7 @@ import 'package:practae/shared/ai/base/base_gemini_service.dart';
 import 'package:practae/shared/ai/functions/create_plan_function.dart';
 import 'package:practae/shared/ai/functions/preview_plan_function.dart';
 import 'package:practae/shared/ai/functions/show_frequency_ui_function.dart';
+import 'package:practae/shared/ai/functions/show_personalize_ui_function.dart';
 import 'package:practae/shared/ai/functions/show_roadmap_prompt_ui_function.dart';
 import 'package:practae/shared/ai/functions/update_roadmap_function.dart';
 import 'package:practae/shared/ai/functions/update_schedule_function.dart';
@@ -24,6 +25,7 @@ class PlanChatService extends BaseGeminiService {
     // UI functions (isClientSide: true) - trigger client-side UI
     ShowFrequencyUIFunction(),
     ShowRoadmapPromptUIFunction(),
+    ShowPersonalizeUIFunction(),
     PreviewPlanFunction(),
   ];
 

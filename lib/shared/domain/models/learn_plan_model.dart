@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 import 'package:practae/shared/domain/models/ai_summary_model.dart';
 import 'package:practae/shared/domain/models/chat_history_model.dart';
 import 'package:practae/shared/domain/models/display_time_model.dart';
+import 'package:practae/shared/domain/models/personalize_data_model.dart';
 import 'package:practae/shared/domain/models/section_roadmap_model.dart';
 
 class LearnPlanModel with EquatableMixin {
@@ -13,6 +14,8 @@ class LearnPlanModel with EquatableMixin {
   final String viewSummary;
   final List<SectionRoadmapModel> roadmap;
   final int streakCount;
+  final List<String> completedRoadmapIds; // Track completed roadmap items
+  final List<PersonalizeDataModel> personalization; // Personalization Q&A
 
   const LearnPlanModel({
     required this.id,
@@ -23,6 +26,8 @@ class LearnPlanModel with EquatableMixin {
     required this.viewSummary,
     required this.roadmap,
     required this.streakCount,
+    this.completedRoadmapIds = const [],
+    this.personalization = const [],
   });
 
   LearnPlanModel copyWith({
@@ -34,6 +39,8 @@ class LearnPlanModel with EquatableMixin {
     String? viewSummary,
     List<SectionRoadmapModel>? roadmap,
     int? streakCount,
+    List<String>? completedRoadmapIds,
+    List<PersonalizeDataModel>? personalization,
   }) {
     return LearnPlanModel(
       id: id ?? this.id,
@@ -44,9 +51,22 @@ class LearnPlanModel with EquatableMixin {
       viewSummary: viewSummary ?? this.viewSummary,
       roadmap: roadmap ?? this.roadmap,
       streakCount: streakCount ?? this.streakCount,
+      completedRoadmapIds: completedRoadmapIds ?? this.completedRoadmapIds,
+      personalization: personalization ?? this.personalization,
     );
   }
 
   @override
-  List<Object?> get props => [id, title, chats, summary, displayTime, viewSummary, roadmap, streakCount];
+  List<Object?> get props => [
+    id,
+    title,
+    chats,
+    summary,
+    displayTime,
+    viewSummary,
+    roadmap,
+    streakCount,
+    completedRoadmapIds,
+    personalization,
+  ];
 }

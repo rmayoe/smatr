@@ -109,4 +109,7 @@ abstract class AppColors {
   static const Color darkRed = Color(0xFF8C2E2F);
   static const Color onlineGreen = Color(0xFF3FBA87);
   static const Color messagePurple = Color(0xFF615EF0);
+
+  // New colors
+  static const Color cardBorder = Color(0xFFE6E6E6);
 }

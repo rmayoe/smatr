@@ -5,6 +5,17 @@
 		}
 	],
 	"settings": {
-		"liveServer.settings.multiRootWorkspaceName": "practae"
+		"liveServer.settings.multiRootWorkspaceName": "practae",
+		"modelContextProtocol": {
+			"servers": {
+				"figma": {
+					"command": "npx",
+					"args": ["-y", "@figma/mcp-server"],
+					"env": {
+						"FIGMA_API_TOKEN": "${FIGMA_API_TOKEN}"
+					}
+				}
+			}
+		}
 	}
 }

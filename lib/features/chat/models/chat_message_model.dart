@@ -6,6 +6,8 @@ class ChatMessageModel with EquatableMixin {
   final bool isUser;
   final List<String>? options;
   final bool showPreview;
+  final bool showPersonalizeCard;
+  final List<Map<String, dynamic>>? personalizeQuestions;
 
   const ChatMessageModel({
     required this.id,
@@ -13,6 +15,8 @@ class ChatMessageModel with EquatableMixin {
     required this.isUser,
     this.options,
     this.showPreview = false,
+    this.showPersonalizeCard = false,
+    this.personalizeQuestions,
   });
 
   ChatMessageModel copyWith({
@@ -21,6 +25,8 @@ class ChatMessageModel with EquatableMixin {
     bool? isUser,
     List<String>? options,
     bool? showPreview,
+    bool? showPersonalizeCard,
+    List<Map<String, dynamic>>? personalizeQuestions,
   }) {
     return ChatMessageModel(
       id: id ?? this.id,
@@ -28,9 +34,19 @@ class ChatMessageModel with EquatableMixin {
       isUser: isUser ?? this.isUser,
       options: options ?? this.options,
       showPreview: showPreview ?? this.showPreview,
+      showPersonalizeCard: showPersonalizeCard ?? this.showPersonalizeCard,
+      personalizeQuestions: personalizeQuestions ?? this.personalizeQuestions,
     );
   }
 
   @override
-  List<Object?> get props => [id, text, isUser, options, showPreview];
+  List<Object?> get props => [
+    id,
+    text,
+    isUser,
+    options,
+    showPreview,
+    showPersonalizeCard,
+    personalizeQuestions,
+  ];
 }

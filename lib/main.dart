@@ -10,13 +10,17 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   await Datastore.initStorage();
-  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
+  // // Delete corrupted practae box before opening (schema changed)
+  // await Hive.deleteBoxFromDisk('practae');
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   await configureDependencies();
 
-  // Pre-generate practae for all plans on app startup
-  final generationService = gi<PractaeGenerationService>();
-  generationService.ensureAllPlansHaveUpcomingPractae();
-
   runApp(const MyApp());
+
+  // Pre-generate practae for all plans on app startup (non-blocking)
+  Future.microtask(() {
+    final generationService = gi<PractaeGenerationService>();
+    generationService.ensureAllPlansHaveUpcomingPractae();
+  });
 }

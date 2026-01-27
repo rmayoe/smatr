@@ -11,28 +11,35 @@ class PractaeLocalEntity {
   final String id;
 
   @HiveField(1)
-  final String title;
+  final String planTitle;
 
   @HiveField(2)
-  final String toLearn;
+  final String title;
 
   @HiveField(3)
-  final ContentLocalEntity content;
+  final String toLearn;
 
   @HiveField(4)
-  final int durationMinutes;
+  final ContentLocalEntity content;
 
   @HiveField(5)
-  final DateTime date;
+  final int durationMinutes;
 
   @HiveField(6)
-  final int progressIndex;
+  final DateTime date;
 
   @HiveField(7)
+  final int progressIndex;
+
+  @HiveField(8)
   final String? learnPlanId;
+
+  @HiveField(9)
+  final String? roadmapId;
 
   PractaeLocalEntity({
     required this.id,
+    required this.planTitle,
     required this.title,
     required this.toLearn,
     required this.content,
@@ -40,11 +47,13 @@ class PractaeLocalEntity {
     required this.date,
     required this.progressIndex,
     this.learnPlanId,
+    this.roadmapId,
   });
 
   factory PractaeLocalEntity.fromModel(PractaeModel model) {
     return PractaeLocalEntity(
       id: model.id,
+      planTitle: model.planTitle,
       title: model.title,
       toLearn: model.toLearn,
       content: ContentLocalEntity.fromModel(model.content),
@@ -52,12 +61,14 @@ class PractaeLocalEntity {
       date: model.date,
       progressIndex: model.progress.index,
       learnPlanId: model.learnPlanId,
+      roadmapId: model.roadmapId,
     );
   }
 
   PractaeModel toModel() {
     return PractaeModel(
       id: id,
+      planTitle: planTitle,
       title: title,
       toLearn: toLearn,
       content: content.toModel(),
@@ -65,6 +76,7 @@ class PractaeLocalEntity {
       date: date,
       progress: PractaeProgress.values[progressIndex],
       learnPlanId: learnPlanId,
+      roadmapId: roadmapId,
     );
   }
 }

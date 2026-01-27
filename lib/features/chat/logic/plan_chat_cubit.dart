@@ -9,6 +9,7 @@ import 'package:practae/features/plan/services/draft_plan_service.dart';
 import 'package:practae/shared/ai/enums/ui_function_type.dart';
 import 'package:practae/shared/ai/models/ai_response.dart';
 import 'package:practae/shared/ai/services/plan_chat_service.dart';
+import 'package:practae/shared/domain/models/personalize_data_model.dart';
 import 'package:practae/shared/utils/logg.dart';
 import 'package:uuid/uuid.dart';
 
@@ -107,6 +108,24 @@ class PlanChatCubit extends Cubit<PlanChatState> {
           );
           _addMessage(message);
           break;
+
+        case UIFunctionType.showPersonalizeUI:
+          emit(state.copyWith(activeUIFunction: UIFunctionType.showPersonalizeUI));
+          final prompt = args['prompt'] as String? ?? 'Personalize your learning experience';
+          final questions =
+              (args['questions'] as List?)
+                  ?.map((q) => Map<String, dynamic>.from(q as Map))
+                  .toList() ??
+              [];
+          final message = ChatMessageModel(
+            id: uuid.v4(),
+            text: prompt,
+            isUser: false,
+            showPersonalizeCard: true,
+            personalizeQuestions: questions,
+          );
+          _addMessage(message);
+          break;
       }
     } else {
       // Handle data functions by name
@@ -150,6 +169,16 @@ class PlanChatCubit extends Cubit<PlanChatState> {
 
   void handleOptionSelected(String option) {
     sendMessage(option);
+  }
+
+  /// Handle personalization completion from PersonalizationScreen
+  void handlePersonalizationComplete(List<PersonalizeDataModel> answers) {
+    // Update draft service directly
+    gi<DraftPlanService>().updatePersonalization(answers);
+
+    // Format as message to AI so it continues the flow
+    final summary = answers.map((a) => '${a.question}: ${a.selectedAnswer}').join('\n');
+    sendMessage('Personalization complete:\n$summary');
   }
 
   void _addMessage(ChatMessageModel message) {

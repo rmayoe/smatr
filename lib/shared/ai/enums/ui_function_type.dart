@@ -3,6 +3,7 @@
 enum UIFunctionType {
   showFrequencyUI('show_frequency_ui'),
   showRoadmapPromptUI('show_roadmap_prompt_ui'),
+  showPersonalizeUI('show_personalize_ui'),
   previewPlan('preview_plan');
 
   const UIFunctionType(this.functionName);

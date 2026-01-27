@@ -33,6 +33,9 @@ class LearnPlanLocalEntity {
   @HiveField(7)
   final int streakCount;
 
+  @HiveField(8, defaultValue: [])
+  final List<String> completedRoadmapIds;
+
   LearnPlanLocalEntity({
     required this.id,
     required this.title,
@@ -42,6 +45,7 @@ class LearnPlanLocalEntity {
     required this.viewSummary,
     required this.roadmap,
     required this.streakCount,
+    this.completedRoadmapIds = const [],
   });
 
   factory LearnPlanLocalEntity.fromModel(LearnPlanModel model) {
@@ -54,6 +58,7 @@ class LearnPlanLocalEntity {
       viewSummary: model.viewSummary,
       roadmap: model.roadmap.map((e) => SectionRoadmapLocalEntity.fromModel(e)).toList(),
       streakCount: model.streakCount,
+      completedRoadmapIds: model.completedRoadmapIds,
     );
   }
 
@@ -67,6 +72,7 @@ class LearnPlanLocalEntity {
       viewSummary: viewSummary,
       roadmap: roadmap.map((e) => e.toModel()).toList(),
       streakCount: streakCount,
+      completedRoadmapIds: completedRoadmapIds,
     );
   }
 }

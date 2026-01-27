@@ -1,19 +1,23 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:practae/app/app_page_transition.dart';
 import 'package:practae/features/auth/screens/sign_in_screen.dart';
 import 'package:practae/features/auth/screens/sign_up_screen.dart';
 import 'package:practae/features/chat/screens/chat_screen.dart';
+import 'package:practae/features/demo/demo_roadmap.dart';
 import 'package:practae/features/home/screens/home_screen.dart';
 import 'package:practae/features/onboarding/screens/onboarding_screen.dart';
 import 'package:practae/features/plan/screens/plan_detail_screen.dart';
-import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
+import 'package:practae/features/practae/screens/practae_content_screen.dart';
 
+part 'chat_route.dart';
+part 'demo_route.dart';
+part 'home_route.dart';
 part 'onboarding_route.dart';
+part 'plan_detail_route.dart';
+part 'practae_content_route.dart';
 part 'sign_in_route.dart';
 part 'sign_up_route.dart';
-part 'home_route.dart';
-part 'chat_route.dart';
-part 'plan_detail_route.dart';
 
 /// Base class for all app routes
 abstract class AppRoute {
@@ -30,12 +34,7 @@ abstract class AppRoute {
 
   /// Converts the current route to a GoRoute
   GoRoute toGoRoute({List<GoRoute> children = const []}) {
-    return GoRoute(
-      path: path,
-      name: name,
-      pageBuilder: pageBuilder,
-      routes: children,
-    );
+    return GoRoute(path: path, name: name, pageBuilder: pageBuilder, routes: children);
   }
 
   /// Helper to get the route path
@@ -48,4 +47,6 @@ abstract class AppRoute {
   static HomeRoute get home => const HomeRoute();
   static ChatRoute get chat => const ChatRoute();
   static PlanDetailRoute get planDetail => const PlanDetailRoute();
+  static PractaeContentRoute get practaeContent => const PractaeContentRoute();
+  static DemoRoute get demoRoute => DemoRoute();
 }

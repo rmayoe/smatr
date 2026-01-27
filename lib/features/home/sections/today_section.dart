@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:practae/enums/cubit_status.dart';
 import 'package:practae/features/home/blocs/todays_bloc/todays_bloc.dart';
+import 'package:practae/routing/routes/route.dart';
 import 'package:practae/shared/domain/models/practae_model.dart';
 import 'package:practae/shared/utils/app_colors.dart';
 import 'package:practae/shared/utils/app_fonts.dart';
@@ -124,61 +126,72 @@ class _PractaeCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.gray50, width: 1),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.black.withOpacity(0.03),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            practae.title,
-            style: const TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w700,
-              color: AppColors.darkGray6,
+    return GestureDetector(
+      onTap: () => context.push(AppRoute.practaeContent.route(id: practae.id)),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: AppColors.white,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: AppColors.gray50, width: 1),
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.black.withOpacity(0.03),
+              blurRadius: 12,
+              offset: const Offset(0, 4),
             ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            practae.toLearn,
-            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: AppColors.darkGray7),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Icon(Icons.access_time_rounded, size: 16, color: AppColors.coral),
-              const SizedBox(width: 6),
-              Text(
-                _formatTime(practae.date),
-                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.coral),
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              practae.title,
+              style: const TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
+                color: AppColors.darkGray6,
               ),
-              const SizedBox(width: 16),
-              Icon(Icons.timer_outlined, size: 16, color: AppColors.darkGray7),
-              const SizedBox(width: 6),
-              Text(
-                _formatDuration(practae.duration),
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w500,
-                  color: AppColors.darkGray7,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              practae.toLearn,
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w500,
+                color: AppColors.darkGray7,
+              ),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Icon(Icons.access_time_rounded, size: 16, color: AppColors.coral),
+                const SizedBox(width: 6),
+                Text(
+                  _formatTime(practae.date),
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.coral,
+                  ),
                 ),
-              ),
-            ],
-          ),
-        ],
+                const SizedBox(width: 16),
+                Icon(Icons.timer_outlined, size: 16, color: AppColors.darkGray7),
+                const SizedBox(width: 6),
+                Text(
+                  _formatDuration(practae.duration),
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                    color: AppColors.darkGray7,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

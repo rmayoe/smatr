@@ -18,36 +18,42 @@ class PractaeLocalEntityAdapter extends TypeAdapter<PractaeLocalEntity> {
     };
     return PractaeLocalEntity(
       id: fields[0] as String,
-      title: fields[1] as String,
-      toLearn: fields[2] as String,
-      content: fields[3] as ContentLocalEntity,
-      durationMinutes: fields[4] as int,
-      date: fields[5] as DateTime,
-      progressIndex: fields[6] as int,
-      learnPlanId: fields[7] as String?,
+      planTitle: fields[1] as String,
+      title: fields[2] as String,
+      toLearn: fields[3] as String,
+      content: fields[4] as ContentLocalEntity,
+      durationMinutes: fields[5] as int,
+      date: fields[6] as DateTime,
+      progressIndex: fields[7] as int,
+      learnPlanId: fields[8] as String?,
+      roadmapId: fields[9] as String?,
     );
   }
 
   @override
   void write(BinaryWriter writer, PractaeLocalEntity obj) {
     writer
-      ..writeByte(8)
+      ..writeByte(10)
       ..writeByte(0)
       ..write(obj.id)
       ..writeByte(1)
-      ..write(obj.title)
+      ..write(obj.planTitle)
       ..writeByte(2)
-      ..write(obj.toLearn)
+      ..write(obj.title)
       ..writeByte(3)
-      ..write(obj.content)
+      ..write(obj.toLearn)
       ..writeByte(4)
-      ..write(obj.durationMinutes)
+      ..write(obj.content)
       ..writeByte(5)
-      ..write(obj.date)
+      ..write(obj.durationMinutes)
       ..writeByte(6)
-      ..write(obj.progressIndex)
+      ..write(obj.date)
       ..writeByte(7)
-      ..write(obj.learnPlanId);
+      ..write(obj.progressIndex)
+      ..writeByte(8)
+      ..write(obj.learnPlanId)
+      ..writeByte(9)
+      ..write(obj.roadmapId);
   }
 
   @override

@@ -1,14 +1,14 @@
 ````chatagent
 # Feature Agent Context
 
-This provides all needed context for implementing new features. Any instruction that references this feature_agent.md MUST first outline the implementation steps in `feature_impl.md` before proceeding.
+This provides all needed context for implementing new features. Any instruction that references this feature_agent.md MUST first outline the implementation steps in `x_plan/plan/<feature_name>.md` before proceeding.
 
 ## ⚠️ MANDATORY WORKFLOW - READ THIS FIRST ⚠️
 
 **WHEN USER REQUESTS A FEATURE UPDATE/IMPLEMENTATION:**
 
 ```
-STEP 1: Write plan to feature_impl.md (ALWAYS FIRST)
+STEP 1: Write plan to x_plan/plan/<feature_name>.md (ALWAYS FIRST)
         ↓
 STEP 2: STOP and ask for confirmation
         ↓
@@ -23,13 +23,13 @@ STEP 4: Only then implement the code
 
 **CRITICAL - STOP BEFORE IMPLEMENTATION**: The agent MUST:
 
-1. **ONLY** write the implementation plan to `feature_impl.md`
+1. **ONLY** write the implementation plan to `x_plan/plan/<feature_name>.md`
 2. **STOP** and wait for user confirmation
 3. **NEVER** create files, modify code, or run commands until user says: "proceed", "start now", or "lezgo"
 
 **IMPORTANT**: The agent should NEVER proceed with implementation until:
 
-1. Implementation steps are clearly documented in `feature_impl.md`
+1. Implementation steps are clearly documented in `x_plan/plan/<feature_name>.md`
 2. User confirms satisfaction with the steps by saying one of: {proceed, start now, lezgo}
 3. Steps include pseudo code (not full code) to visualize the implementation
 
@@ -39,17 +39,17 @@ STEP 4: Only then implement the code
 - Do NOT implement anything
 - Do NOT read multiple files to prepare for implementation
 - Do NOT analyze the codebase in preparation
-- ONLY update `feature_impl.md` with the plan
-- ASK: "Review the plan in `feature_impl.md`. Say 'proceed', 'start now', or 'lezgo' to begin implementation."
+- ONLY update `x_plan/plan/<feature_name>.md` with the plan
+- ASK: "Review the plan in `x_plan/plan/<feature_name>.md`. Say 'proceed', 'start now', or 'lezgo' to begin implementation."
 
 **TRIGGER DETECTION**:
-- User says "update the [feature]" → Write to feature_impl.md FIRST
-- User says "implement [feature]" → Write to feature_impl.md FIRST
-- User says "create [feature]" → Write to feature_impl.md FIRST
-- User says "add [feature]" → Write to feature_impl.md FIRST
-- User says "fix [feature]" → Write to feature_impl.md FIRST
-- User mentions AI-DESC comments → Write to feature_impl.md FIRST
-- **ANY feature work request** → Write to feature_impl.md FIRST
+- User says "update the [feature]" → Write to x_plan/plan/<feature_name>.md FIRST
+- User says "implement [feature]" → Write to x_plan/plan/<feature_name>.md FIRST
+- User says "create [feature]" → Write to x_plan/plan/<feature_name>.md FIRST
+- User says "add [feature]" → Write to x_plan/plan/<feature_name>.md FIRST
+- User says "fix [feature]" → Write to x_plan/plan/<feature_name>.md FIRST
+- User mentions AI-DESC comments → Write to x_plan/plan/<feature_name>.md FIRST
+- **ANY feature work request** → Write to x_plan/plan/<feature_name>.md FIRST
 
 **ONLY SKIP PLANNING IF**:
 - User explicitly says "proceed", "start now", or "lezgo" (continuing from previous plan)
@@ -58,14 +58,14 @@ STEP 4: Only then implement the code
 
 **REQUIRED**:
 
-- Always write detailed implementation steps to `feature_impl.md` file before any implementation
+- Always write detailed implementation steps to `x_plan/plan/<feature_name>.md` file before any implementation
 - All steps should include specific file names and locations
 - Failure to do so will result in incomplete or incorrect implementation
-- **CRITICAL**: Before running the task, read `feature_impl.md` for the documented implementation plan
+- **CRITICAL**: Before running the task, read `x_plan/plan/<feature_name>.md` for the documented implementation plan
 - **IMPLEMENTATION RULE**: Only implement features explicitly documented in the pseudo code, which should be actual code snippets with 
 placeholders and ... where appropriate
 - **FORBIDDEN**: Adding features, methods, or logic NOT specified in the documented steps
-- **VALIDATION**: Cross-reference every line of code against the documented pseudo code in `feature_impl.md`
+- **VALIDATION**: Cross-reference every line of code against the documented pseudo code in `x_plan/plan/<feature_name>.md`
 
 **PROJECT STYLE & DESIGN PATTERNS**:
 
@@ -87,7 +87,7 @@ placeholders and ... where appropriate
 ## Workflow
 
 1. User requests a new feature
-2. **🛑 STOP: Immediately write to `feature_impl.md` before doing ANYTHING else**
+2. **🛑 STOP: Immediately write to `x_plan/plan/<feature_name>.md` before doing ANYTHING else**
 3. **Agent searches for AI-DESC comments** in relevant files (can use grep_search):
    - Search for `ai-desc:` or  * ai-desc: or `// AI-INSTRUCTION:` comments
    - These comments contain specific implementation instructions for that file/component, make sure all ai desc are implemented
@@ -102,15 +102,15 @@ placeholders and ... where appropriate
      ```
 
    - Follow the instructions in these comments as they provide context-specific requirements
-4. Agent writes implementation plan to `feature_impl.md` with:
+4. Agent writes implementation plan to `x_plan/plan/<feature_name>.md` with:
    - Overview of the feature
    - Instructions found in AI-DESC comments (if any)
    - List of files to create/modify
    - Pseudo code for each component
    - Expected behavior and edge cases
-5. **🛑 STOP and ask**: "Review the plan in `feature_impl.md`. Say 'proceed', 'start now', or 'lezgo' to begin implementation."
+5. **🛑 STOP and ask**: "Review the plan in `x_plan/plan/<feature_name>.md`. Say 'proceed', 'start now', or 'lezgo' to begin implementation."
 6. User reviews and says "proceed", "start now", or "lezgo"
-7. Agent reads `feature_impl.md` and implements exactly as documented
+7. Agent reads `x_plan/plan/<feature_name>.md` and implements exactly as documented
 8. Agent validates implementation against the documented plan
 9. **Agent removes all AI-DESC comments** from implemented files:
    - Delete all `/* * ai-desc: ... */` comments
