@@ -19,13 +19,21 @@ class ShowPersonalizeUIFunction extends BaseFunctionCall {
           nullable: true,
         ),
         'questions': Schema.array(
-          description: 'Array of personalization questions with options (3-5 questions)',
+          description:
+              'Array of personalization questions with options (4-6 questions). '
+              'MUST include: Prior Knowledge question and Accountability Preference question.',
           items: Schema.object(
             properties: {
               'question': Schema.string(description: 'The question text'),
               'options': Schema.array(
                 description: 'Concise answer options (3-5 options, 2-5 words each)',
                 items: Schema.string(),
+              ),
+              'multiSelect': Schema.boolean(
+                description:
+                    'Whether multiple options can be selected. '
+                    'Set to true for questions like "How do you learn best?" where multiple answers make sense.',
+                nullable: true,
               ),
             },
           ),

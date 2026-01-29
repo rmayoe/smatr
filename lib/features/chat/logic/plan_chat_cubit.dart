@@ -126,6 +126,19 @@ class PlanChatCubit extends Cubit<PlanChatState> {
           );
           _addMessage(message);
           break;
+
+        case UIFunctionType.showRoadmapUI:
+          emit(state.copyWith(activeUIFunction: UIFunctionType.showRoadmapUI));
+          final prompt =
+              args['prompt'] as String? ?? 'Here\'s your learning roadmap. You can edit it below.';
+          final message = ChatMessageModel(
+            id: uuid.v4(),
+            text: prompt,
+            isUser: false,
+            showRoadmapPreview: true,
+          );
+          _addMessage(message);
+          break;
       }
     } else {
       // Handle data functions by name
@@ -139,9 +152,12 @@ class PlanChatCubit extends Cubit<PlanChatState> {
           break;
 
         case 'create_learn_plan':
+          // Emit creating state first to trigger loading screen
+          emit(state.copyWith(isCreatingPlan: true));
+          
           final planId = args['planId'] as String?;
           if (planId != null) {
-            emit(state.copyWith(createdPlanId: planId));
+            emit(state.copyWith(createdPlanId: planId, isCreatingPlan: false));
             final message = ChatMessageModel(
               id: uuid.v4(),
               text: args['message'] as String? ?? 'Plan created successfully!',
@@ -149,6 +165,14 @@ class PlanChatCubit extends Cubit<PlanChatState> {
             );
             _addMessage(message);
           }
+          break;
+
+        case 'edit_roadmap_section':
+          final index = args['sectionIndex'] as int?;
+          final title = args['sectionTitle'] as String?;
+          _log.debug('_handleFunctionCall', 'Section $index ($title) edited');
+          // Emit event to notify RoadmapScreen to refresh from draft
+          emit(state.copyWith(roadmapSectionEdited: index));
           break;
 
         default:
@@ -167,6 +191,22 @@ class PlanChatCubit extends Cubit<PlanChatState> {
     _service.sendMessage(text);
   }
 
+  /// Send a roadmap edit request with section context
+  /// The context message format: [EDITING_SECTION:index|title] user_text
+  void sendRoadmapEditRequest(String contextMessage, int sectionIndex) {
+    if (contextMessage.trim().isEmpty) return;
+
+    // Extract user's actual message for display (without context prefix)
+    final displayText = contextMessage.replaceFirst(RegExp(r'^\[EDITING_SECTION:\d+\|[^\]]+\]\s*'), '');
+
+    final uuid = const Uuid();
+    final message = ChatMessageModel(id: uuid.v4(), text: displayText, isUser: true);
+
+    _addMessage(message);
+    // Send full context message to AI so it knows which section to edit
+    _service.sendMessage(contextMessage);
+  }
+
   void handleOptionSelected(String option) {
     sendMessage(option);
   }
@@ -177,8 +217,75 @@ class PlanChatCubit extends Cubit<PlanChatState> {
     gi<DraftPlanService>().updatePersonalization(answers);
 
     // Format as message to AI so it continues the flow
-    final summary = answers.map((a) => '${a.question}: ${a.selectedAnswer}').join('\n');
+    final summary = answers
+        .map((a) {
+          final answerText = a.selectedAnswers.join(', ');
+          return '${a.question}: $answerText';
+        })
+        .join('\n');
     sendMessage('Personalization complete:\n$summary');
+  }
+
+  /// Handle personalization skip - auto-fill with sensible defaults
+  void handlePersonalizationSkipped() {
+    final defaults = [
+      const PersonalizeDataModel(
+        question: 'Prior knowledge',
+        options: [
+          'First time!',
+          'Tried but didn\'t stick',
+          'Some experience',
+          'Took courses before',
+        ],
+        selectedAnswers: ['First time!'],
+        isMultiSelect: false,
+      ),
+      const PersonalizeDataModel(
+        question: 'Accountability preference',
+        options: [
+          'Gentle encouragement 🌱',
+          'Balanced nudges ⚖️',
+          'Push me hard 💪',
+          'Just track, no pressure',
+        ],
+        selectedAnswers: ['Balanced nudges ⚖️'],
+        isMultiSelect: false,
+      ),
+      const PersonalizeDataModel(
+        question: 'Skill level',
+        options: ['Complete beginner', 'Know the basics', 'Intermediate', 'Advanced'],
+        selectedAnswers: ['Complete beginner'],
+        isMultiSelect: false,
+      ),
+      const PersonalizeDataModel(
+        question: 'Learning style',
+        options: ['Reading articles', 'Watching videos', 'Hands-on practice', 'Real projects'],
+        selectedAnswers: ['Reading articles', 'Hands-on practice'],
+        isMultiSelect: true,
+      ),
+      const PersonalizeDataModel(
+        question: 'Goal',
+        options: ['Career growth', 'Personal interest', 'Side project', 'Current job needs'],
+        selectedAnswers: ['Personal interest'],
+        isMultiSelect: false,
+      ),
+      const PersonalizeDataModel(
+        question: 'Daily time',
+        options: ['5-15 minutes', '15-30 minutes', '30-60 minutes', '1+ hour'],
+        selectedAnswers: ['15-30 minutes'],
+        isMultiSelect: false,
+      ),
+    ];
+
+    // Update draft with defaults
+    gi<DraftPlanService>().updatePersonalization(defaults);
+
+    // Send summary to AI so it continues the flow
+    sendMessage(
+      'Personalization skipped - using default profile: '
+      'Beginner level, mixed learning style (reading + hands-on), '
+      '15-30 minutes daily, for personal interest, balanced accountability.',
+    );
   }
 
   void _addMessage(ChatMessageModel message) {

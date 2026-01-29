@@ -191,30 +191,27 @@ class ScheduleConfig with EquatableMixin {
   DateTime getNextScheduledDate(DateTime from) {
     var candidate = DateTime(from.year, from.month, from.day);
 
-    // Apply time if available
-    if (time != null) {
-      candidate = DateTime(
-        candidate.year,
-        candidate.month,
-        candidate.day,
-        time!.hour,
-        time!.minute,
-      );
-    }
+    // Apply time if available, otherwise default to 9:00 AM
+    final scheduleTime = time ?? const TimeOfDayModel(hour: 9, minute: 0);
+    candidate = DateTime(
+      candidate.year,
+      candidate.month,
+      candidate.day,
+      scheduleTime.hour,
+      scheduleTime.minute,
+    );
 
     // If candidate is in the past or today before now, move to next occurrence
     final now = DateTime.now();
     if (candidate.isBefore(now) || candidate.isAtSameMomentAs(now)) {
       candidate = candidate.add(const Duration(days: 1));
-      if (time != null) {
-        candidate = DateTime(
-          candidate.year,
-          candidate.month,
-          candidate.day,
-          time!.hour,
-          time!.minute,
-        );
-      }
+      candidate = DateTime(
+        candidate.year,
+        candidate.month,
+        candidate.day,
+        scheduleTime.hour,
+        scheduleTime.minute,
+      );
     }
 
     // Find the next valid day based on schedule type

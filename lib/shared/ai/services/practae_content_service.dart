@@ -22,7 +22,6 @@ class PractaeContentService extends BaseGeminiService {
 
     await initialize(
       systemPromptText: systemPrompt,
-      modelName: 'models/gemini-2.0-flash-exp',
       // Note: Don't use onlyFunctionCalls - it can cause Content format issues
     );
   }
@@ -59,7 +58,10 @@ class PractaeContentService extends BaseGeminiService {
     late StreamSubscription<GeminiResponse> subscription;
     subscription = responseStream.listen(
       (response) {
-        _log.debug('generateContent', 'Received response: ${response.text?.length ?? 0} chars, ${response.functionCalls.length} function calls');
+        _log.debug(
+          'generateContent',
+          'Received response: ${response.text?.length ?? 0} chars, ${response.functionCalls.length} function calls',
+        );
         if (response.functionCalls.isNotEmpty) {
           final functionCall = response.functionCalls.first;
           if (functionCall.name == 'generate_practae_content') {

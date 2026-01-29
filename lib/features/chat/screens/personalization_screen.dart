@@ -92,13 +92,22 @@ class _PersonalizationContentState extends State<_PersonalizationContent> {
                           style: AppFonts.titleMedium(color: AppColors.text, fontWeight: semiBold),
                           textAlign: TextAlign.center,
                         ),
+                        if (state.isCurrentMultiSelect)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 8),
+                            child: Text(
+                              'Select all that apply',
+                              style: AppFonts.bodySmall(color: AppColors.text02),
+                            ),
+                          ),
                         const SizedBox(height: 32),
                         ...state.currentOptions.map(
                           (option) => Padding(
                             padding: const EdgeInsets.only(bottom: 16),
                             child: _OptionPill(
                               text: option,
-                              isSelected: state.currentSelectedAnswer == option,
+                              isSelected: state.currentSelectedAnswers.contains(option),
+                              isMultiSelect: state.isCurrentMultiSelect,
                               onTap: () =>
                                   context.read<PersonalizationCubit>().selectOption(option),
                             ),
@@ -106,7 +115,7 @@ class _PersonalizationContentState extends State<_PersonalizationContent> {
                         ),
                         const SizedBox(height: 24),
                         _NextButton(
-                          enabled: state.currentSelectedAnswer != null,
+                          enabled: state.currentSelectedAnswers.isNotEmpty,
                           isLast: context.read<PersonalizationCubit>().isLastQuestion,
                           onTap: _handleNext,
                         ),
@@ -213,10 +222,16 @@ class _ProgressBar extends StatelessWidget {
 }
 
 class _OptionPill extends StatelessWidget {
-  const _OptionPill({required this.text, required this.isSelected, required this.onTap});
+  const _OptionPill({
+    required this.text,
+    required this.isSelected,
+    required this.onTap,
+    this.isMultiSelect = false,
+  });
 
   final String text;
   final bool isSelected;
+  final bool isMultiSelect;
   final VoidCallback onTap;
 
   @override
@@ -225,16 +240,40 @@ class _OptionPill extends StatelessWidget {
       onTap: onTap,
       child: Container(
         width: double.infinity,
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 18),
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
         decoration: BoxDecoration(
           color: isSelected ? Colors.grey.shade100 : Colors.white,
           borderRadius: BorderRadius.circular(32),
           border: Border.all(color: isSelected ? AppColors.text01 : Colors.grey.shade300),
         ),
-        child: Text(
-          text,
-          style: AppFonts.bodyMedium(color: AppColors.text03, fontWeight: medium),
-          textAlign: TextAlign.center,
+        child: Row(
+          children: [
+            if (isMultiSelect) ...[
+              Container(
+                width: 22,
+                height: 22,
+                decoration: BoxDecoration(
+                  border: Border.all(
+                    color: isSelected ? AppColors.text : Colors.grey.shade400,
+                    width: 1.5,
+                  ),
+                  borderRadius: BorderRadius.circular(6),
+                  color: isSelected ? AppColors.text : Colors.transparent,
+                ),
+                child: isSelected
+                    ? const Icon(Icons.check, size: 16, color: Colors.white)
+                    : null,
+              ),
+              const SizedBox(width: 14),
+            ],
+            Expanded(
+              child: Text(
+                text,
+                style: AppFonts.bodyMedium(color: AppColors.text03, fontWeight: medium),
+                textAlign: isMultiSelect ? TextAlign.left : TextAlign.center,
+              ),
+            ),
+          ],
         ),
       ),
     );

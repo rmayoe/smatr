@@ -34,27 +34,26 @@ class PractaeGenerationService {
   }
 
   /// Ensure a specific plan has an upcoming practae pre-generated.
-  /// If one already exists and is still valid, does nothing.
-  /// If none exists or existing is stale, generates a new one.
+  /// If any incomplete practae exists (past or future), does nothing.
+  /// Only generates new practae when all previous ones are completed.
   Future<void> ensurePlanHasUpcomingPractae(String planId) async {
     final plan = await _planRepo.get(planId);
     if (plan == null) return;
 
-    final existing = _practaeRepo.getUpcomingForPlan(planId);
+    // Check for ANY incomplete practae (regardless of date - past or future)
+    final existingIncomplete = _practaeRepo.getIncompletePractaeForPlan(planId);
 
-    if (existing != null) {
-      // Check if existing practae is stale (date has passed but not completed)
-      final now = DateTime.now();
-      final practaeDate = DateTime(existing.date.year, existing.date.month, existing.date.day);
-      final today = DateTime(now.year, now.month, now.day);
-
-      if (!practaeDate.isBefore(today)) {
-        // Valid upcoming practae exists, no action needed
-        return;
-      }
+    if (existingIncomplete != null) {
+      // Incomplete practae exists (could be past or future), don't generate new one
+      // User must complete the existing one first
+      _log.debug(
+        'ensurePlanHasUpcomingPractae',
+        'Plan $planId has incomplete practae ${existingIncomplete.id}, skipping generation',
+      );
+      return;
     }
 
-    // Generate new practae for this plan
+    // No incomplete practae exists, generate new one for this plan
     await _generatePractaeForPlan(plan);
   }
 

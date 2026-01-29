@@ -7,6 +7,7 @@ class ChatMessageModel with EquatableMixin {
   final List<String>? options;
   final bool showPreview;
   final bool showPersonalizeCard;
+  final bool showRoadmapPreview;
   final List<Map<String, dynamic>>? personalizeQuestions;
 
   const ChatMessageModel({
@@ -16,6 +17,7 @@ class ChatMessageModel with EquatableMixin {
     this.options,
     this.showPreview = false,
     this.showPersonalizeCard = false,
+    this.showRoadmapPreview = false,
     this.personalizeQuestions,
   });
 
@@ -26,6 +28,7 @@ class ChatMessageModel with EquatableMixin {
     List<String>? options,
     bool? showPreview,
     bool? showPersonalizeCard,
+    bool? showRoadmapPreview,
     List<Map<String, dynamic>>? personalizeQuestions,
   }) {
     return ChatMessageModel(
@@ -35,6 +38,7 @@ class ChatMessageModel with EquatableMixin {
       options: options ?? this.options,
       showPreview: showPreview ?? this.showPreview,
       showPersonalizeCard: showPersonalizeCard ?? this.showPersonalizeCard,
+      showRoadmapPreview: showRoadmapPreview ?? this.showRoadmapPreview,
       personalizeQuestions: personalizeQuestions ?? this.personalizeQuestions,
     );
   }
@@ -47,6 +51,7 @@ class ChatMessageModel with EquatableMixin {
     options,
     showPreview,
     showPersonalizeCard,
+    showRoadmapPreview,
     personalizeQuestions,
   ];
 }

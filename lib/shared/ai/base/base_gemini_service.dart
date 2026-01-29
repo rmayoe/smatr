@@ -29,7 +29,7 @@ abstract class BaseGeminiService {
     String? systemPromptFile,
     String? systemPromptText,
     bool onlyFunctionCalls = false,
-    String modelName = 'models/gemini-flash-latest',
+    String modelName = 'models/gemini-2.5-flash',
   }) async {
     _log.debug(
       'initialize',

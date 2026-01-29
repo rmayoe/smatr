@@ -62,7 +62,16 @@ class _AIMessage extends StatelessWidget {
                 child: _PersonalizeCard(
                   questions: message.personalizeQuestions!,
                   onTap: () => _openPersonalizationScreen(context, message.personalizeQuestions!),
+                  onSkip: () => context.read<PlanChatCubit>().handlePersonalizationSkipped(),
                 ),
+              ),
+            ],
+            if (message.showRoadmapPreview) ...[
+              const SizedBox(height: 16),
+              FractionallySizedBox(
+                widthFactor: 0.86,
+                alignment: Alignment.centerLeft,
+                child: RoadmapPreviewCard(onTap: () => _openRoadmapScreen(context)),
               ),
             ],
           ],
@@ -82,6 +91,21 @@ class _AIMessage extends StatelessWidget {
     if (result != null && context.mounted) {
       context.read<PlanChatCubit>().handlePersonalizationComplete(result);
     }
+  }
+
+  void _openRoadmapScreen(BuildContext context) {
+    final planChatCubit = context.read<PlanChatCubit>();
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => MultiBlocProvider(
+          providers: [
+            BlocProvider(create: (_) => RoadmapCubit()),
+            BlocProvider.value(value: planChatCubit),
+          ],
+          child: const RoadmapScreen(),
+        ),
+      ),
+    );
   }
 }
 

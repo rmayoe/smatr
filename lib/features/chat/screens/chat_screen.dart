@@ -3,8 +3,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:practae/di.dart';
 import 'package:practae/enums/cubit_status.dart';
 import 'package:practae/features/chat/logic/plan_chat_cubit.dart';
+import 'package:practae/features/chat/logic/roadmap_cubit.dart';
 import 'package:practae/features/chat/models/chat_message_model.dart';
 import 'package:practae/features/chat/screens/personalization_screen.dart';
+import 'package:practae/features/chat/screens/plan_creation_loading_screen.dart';
+import 'package:practae/features/chat/screens/roadmap_screen.dart';
+import 'package:practae/features/chat/widgets/roadmap_preview_card.dart';
 import 'package:practae/features/plan/services/draft_plan_service.dart';
 import 'package:practae/shared/ai/services/plan_chat_service.dart';
 import 'package:practae/shared/domain/models/personalize_data_model.dart';
@@ -75,18 +79,19 @@ class _ChatScreenContentState extends State<_ChatScreenContent> {
   @override
   Widget build(BuildContext context) {
     return BlocListener<PlanChatCubit, PlanChatState>(
-      listenWhen: (previous, current) => previous.createdPlanId != current.createdPlanId,
+      listenWhen: (previous, current) =>
+          previous.isCreatingPlan != current.isCreatingPlan,
       listener: (context, state) {
-        if (state.createdPlanId != null) {
-          // Plan is already saved by CreatePlanFunction - just show success and navigate
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Learning plan created successfully!'),
-              backgroundColor: AppColors.coral,
-              behavior: SnackBarBehavior.floating,
+        if (state.isCreatingPlan && state.createdPlanId == null) {
+          // Navigate to loading screen
+          Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (_) => BlocProvider.value(
+                value: context.read<PlanChatCubit>(),
+                child: const PlanCreationLoadingScreen(),
+              ),
             ),
           );
-          Navigator.of(context).pop();
         }
       },
       child: Scaffold(

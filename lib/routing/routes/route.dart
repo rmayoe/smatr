@@ -4,7 +4,7 @@ import 'package:practae/app/app_page_transition.dart';
 import 'package:practae/features/auth/screens/sign_in_screen.dart';
 import 'package:practae/features/auth/screens/sign_up_screen.dart';
 import 'package:practae/features/chat/screens/chat_screen.dart';
-import 'package:practae/features/demo/demo_roadmap.dart';
+import 'package:practae/features/demo/demo_home.dart';
 import 'package:practae/features/home/screens/home_screen.dart';
 import 'package:practae/features/onboarding/screens/onboarding_screen.dart';
 import 'package:practae/features/plan/screens/plan_detail_screen.dart';

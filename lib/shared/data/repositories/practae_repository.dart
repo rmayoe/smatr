@@ -59,7 +59,25 @@ class PractaeRepository {
     return _box.getAll().map((e) => e.toModel()).toList();
   }
 
+  /// Get any incomplete practae for a specific learn plan (regardless of date)
+  PractaeModel? getIncompletePractaeForPlan(String learnPlanId) {
+    final allPractae = getAll();
+
+    // Find ANY practae for this plan that is not completed (past or future)
+    return allPractae
+        .where((p) {
+          if (p.learnPlanId != learnPlanId) return false;
+          final notCompleted = p.progress != PractaeProgress.completed;
+          return notCompleted;
+        })
+        .fold<PractaeModel?>(null, (nearest, p) {
+          if (nearest == null) return p;
+          return p.date.isBefore(nearest.date) ? p : nearest;
+        });
+  }
+
   /// Get the upcoming (pre-generated) practae for a specific learn plan
+  /// Only returns practae scheduled for today or future
   PractaeModel? getUpcomingForPlan(String learnPlanId) {
     final allPractae = getAll();
     final now = DateTime.now();

@@ -15,8 +15,25 @@ class PersonalizationCubit extends Cubit<PersonalizationState> {
       );
 
   void selectOption(String option) {
-    final newAnswers = Map<int, String>.from(state.selectedAnswers);
-    newAnswers[state.currentQuestionIndex] = option;
+    final currentAnswers = List<String>.from(
+      state.selectedAnswers[state.currentQuestionIndex] ?? [],
+    );
+
+    if (state.isCurrentMultiSelect) {
+      // Multi-select: toggle the option
+      if (currentAnswers.contains(option)) {
+        currentAnswers.remove(option);
+      } else {
+        currentAnswers.add(option);
+      }
+    } else {
+      // Single-select: replace
+      currentAnswers.clear();
+      currentAnswers.add(option);
+    }
+
+    final newAnswers = Map<int, List<String>>.from(state.selectedAnswers);
+    newAnswers[state.currentQuestionIndex] = currentAnswers;
     emit(state.copyWith(selectedAnswers: newAnswers));
   }
 
@@ -37,7 +54,7 @@ class PersonalizationCubit extends Cubit<PersonalizationState> {
     }
   }
 
-  bool get canProceed => state.selectedAnswers.containsKey(state.currentQuestionIndex);
+  bool get canProceed => state.currentSelectedAnswers.isNotEmpty;
 
   bool get isLastQuestion => state.currentQuestionIndex == state.questions.length - 1;
 
@@ -45,13 +62,14 @@ class PersonalizationCubit extends Cubit<PersonalizationState> {
     final answers = <PersonalizeDataModel>[];
     for (int i = 0; i < state.questions.length; i++) {
       final q = state.questions[i];
-      final answer = state.selectedAnswers[i];
-      if (answer != null) {
+      final selectedList = state.selectedAnswers[i] ?? [];
+      if (selectedList.isNotEmpty) {
         answers.add(
           PersonalizeDataModel(
             question: q['question'] as String,
             options: (q['options'] as List).cast<String>(),
-            selectedAnswer: answer,
+            selectedAnswers: selectedList,
+            isMultiSelect: (q['multiSelect'] as bool?) ?? false,
           ),
         );
       }

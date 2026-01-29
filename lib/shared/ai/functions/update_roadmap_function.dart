@@ -48,24 +48,24 @@ class UpdateRoadmapFunction extends BaseFunctionCall {
     }
 
     final uuid = const Uuid();
-    final summary = args['summary'] as String;
-    final sectionsData = args['sections'] as List;
+    final summary = args['summary'] as String? ?? '';
+    final sectionsData = args['sections'] as List? ?? [];
 
     // Parse sections
     final sections = sectionsData.map((sectionData) {
-      final topicsData = sectionData['topics'] as List;
+      final topicsData = (sectionData['topics'] as List?) ?? [];
       final topics = topicsData.map((topicData) {
         return RoadmapModel(
           id: uuid.v4(),
-          title: topicData['title'] as String,
-          desc: topicData['description'] as String,
+          title: (topicData['title'] as String?) ?? 'Untitled Topic',
+          desc: (topicData['description'] as String?) ?? '',
         );
       }).toList();
 
       return SectionRoadmapModel(
         id: uuid.v4(),
-        title: sectionData['title'] as String,
-        desc: sectionData['description'] as String,
+        title: (sectionData['title'] as String?) ?? 'Untitled Section',
+        desc: (sectionData['description'] as String?) ?? '',
         roadmaps: topics,
       );
     }).toList();
