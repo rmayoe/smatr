@@ -154,7 +154,7 @@ class PlanChatCubit extends Cubit<PlanChatState> {
         case 'create_learn_plan':
           // Emit creating state first to trigger loading screen
           emit(state.copyWith(isCreatingPlan: true));
-          
+
           final planId = args['planId'] as String?;
           if (planId != null) {
             emit(state.copyWith(createdPlanId: planId, isCreatingPlan: false));
@@ -197,7 +197,10 @@ class PlanChatCubit extends Cubit<PlanChatState> {
     if (contextMessage.trim().isEmpty) return;
 
     // Extract user's actual message for display (without context prefix)
-    final displayText = contextMessage.replaceFirst(RegExp(r'^\[EDITING_SECTION:\d+\|[^\]]+\]\s*'), '');
+    final displayText = contextMessage.replaceFirst(
+      RegExp(r'^\[EDITING_SECTION:\d+\|[^\]]+\]\s*'),
+      '',
+    );
 
     final uuid = const Uuid();
     final message = ChatMessageModel(id: uuid.v4(), text: displayText, isUser: true);

@@ -37,5 +37,12 @@ class PlanChatState with EquatableMixin {
   }
 
   @override
-  List<Object?> get props => [messages, status, createdPlanId, activeUIFunction, isCreatingPlan, roadmapSectionEdited];
+  List<Object?> get props => [
+    messages,
+    status,
+    createdPlanId,
+    activeUIFunction,
+    isCreatingPlan,
+    roadmapSectionEdited,
+  ];
 }

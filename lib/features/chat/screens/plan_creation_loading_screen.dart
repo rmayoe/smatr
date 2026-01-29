@@ -12,8 +12,7 @@ class PlanCreationLoadingScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocListener<PlanChatCubit, PlanChatState>(
-      listenWhen: (previous, current) =>
-          previous.createdPlanId != current.createdPlanId,
+      listenWhen: (previous, current) => previous.createdPlanId != current.createdPlanId,
       listener: (context, state) {
         if (state.createdPlanId != null) {
           // Navigate to home and clear navigation stack
@@ -35,10 +34,7 @@ class PlanCreationLoadingScreen extends StatelessWidget {
                     const _LoadingAnimation(),
                     const SizedBox(height: 32),
                     // Title
-                    Text(
-                      'Creating your plan...',
-                      style: AppFonts.titleLarge(),
-                    ),
+                    Text('Creating your plan...', style: AppFonts.titleLarge()),
                     const SizedBox(height: 12),
                     // Subtitle
                     Text(
@@ -64,22 +60,20 @@ class _LoadingAnimation extends StatefulWidget {
   State<_LoadingAnimation> createState() => _LoadingAnimationState();
 }
 
-class _LoadingAnimationState extends State<_LoadingAnimation>
-    with SingleTickerProviderStateMixin {
+class _LoadingAnimationState extends State<_LoadingAnimation> with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late Animation<double> _scaleAnimation;
 
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1500),
-    )..repeat(reverse: true);
+    _controller = AnimationController(vsync: this, duration: const Duration(milliseconds: 1500))
+      ..repeat(reverse: true);
 
-    _scaleAnimation = Tween<double>(begin: 0.95, end: 1.05).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
-    );
+    _scaleAnimation = Tween<double>(
+      begin: 0.95,
+      end: 1.05,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
   }
 
   @override
@@ -106,10 +100,7 @@ class _LoadingAnimationState extends State<_LoadingAnimation>
               child: SizedBox(
                 width: 48,
                 height: 48,
-                child: CircularProgressIndicator(
-                  color: AppColors.coral,
-                  strokeWidth: 3,
-                ),
+                child: CircularProgressIndicator(color: AppColors.coral, strokeWidth: 3),
               ),
             ),
           ),

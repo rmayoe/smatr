@@ -79,8 +79,7 @@ class _ChatScreenContentState extends State<_ChatScreenContent> {
   @override
   Widget build(BuildContext context) {
     return BlocListener<PlanChatCubit, PlanChatState>(
-      listenWhen: (previous, current) =>
-          previous.isCreatingPlan != current.isCreatingPlan,
+      listenWhen: (previous, current) => previous.isCreatingPlan != current.isCreatingPlan,
       listener: (context, state) {
         if (state.isCreatingPlan && state.createdPlanId == null) {
           // Navigate to loading screen

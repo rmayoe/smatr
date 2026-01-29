@@ -20,7 +20,8 @@ class PersonalizationState with EquatableMixin {
   double get progress => (currentQuestionIndex + 1) / totalQuestions;
 
   /// Backward compatibility - returns first selected answer or null
-  String? get currentSelectedAnswer => currentSelectedAnswers.isNotEmpty ? currentSelectedAnswers.first : null;
+  String? get currentSelectedAnswer =>
+      currentSelectedAnswers.isNotEmpty ? currentSelectedAnswers.first : null;
 
   PersonalizationState copyWith({
     List<Map<String, dynamic>>? questions,

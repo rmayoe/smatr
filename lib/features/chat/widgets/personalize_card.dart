@@ -1,11 +1,7 @@
 part of '../screens/chat_screen.dart';
 
 class _PersonalizeCard extends StatelessWidget {
-  const _PersonalizeCard({
-    required this.questions,
-    required this.onTap,
-    required this.onSkip,
-  });
+  const _PersonalizeCard({required this.questions, required this.onTap, required this.onSkip});
 
   final List<Map<String, dynamic>> questions;
   final VoidCallback onTap;

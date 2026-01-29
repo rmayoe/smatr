@@ -260,9 +260,7 @@ class _OptionPill extends StatelessWidget {
                   borderRadius: BorderRadius.circular(6),
                   color: isSelected ? AppColors.text : Colors.transparent,
                 ),
-                child: isSelected
-                    ? const Icon(Icons.check, size: 16, color: Colors.white)
-                    : null,
+                child: isSelected ? const Icon(Icons.check, size: 16, color: Colors.white) : null,
               ),
               const SizedBox(width: 14),
             ],
