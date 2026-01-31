@@ -11,8 +11,19 @@ import 'package:practae/shared/utils/logg.dart';
 
 const _log = AppLog('PractaeContentService');
 
+/// Interface for PractaeContentService to enable dependency injection and testing.
+abstract class IPractaeContentService {
+  /// Generate content for a practae based on the learning plan's roadmap
+  Future<PractaeContentResult> generateContent({
+    required String planTitle,
+    required String planSummary,
+    required List<SectionRoadmapModel> roadmap,
+    required List<String> completedRoadmapIds,
+  });
+}
+
 /// AI service for generating practae learning content
-class PractaeContentService extends BaseGeminiService {
+class PractaeContentService extends BaseGeminiService implements IPractaeContentService {
   @override
   List<BaseFunctionCall> get functionDeclarations => [GeneratePractaeContentFunction()];
 
@@ -26,6 +37,7 @@ class PractaeContentService extends BaseGeminiService {
     );
   }
 
+  @override
   /// Generate content for a practae based on the learning plan's roadmap
   Future<PractaeContentResult> generateContent({
     required String planTitle,

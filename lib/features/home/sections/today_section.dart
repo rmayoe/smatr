@@ -47,7 +47,7 @@ class _TodaySectionState extends State<TodaySection> {
               ...state.currentPractae.map(
                 (p) => Padding(
                   padding: const EdgeInsets.only(bottom: 12, left: 17, right: 17),
-                  child: _PractaeCard(practae: p),
+                  child: _PractaeCard(practae: p, isCurrent: true),
                 ),
               ),
             ],
@@ -60,7 +60,7 @@ class _TodaySectionState extends State<TodaySection> {
               ...state.upcomingPractae.map(
                 (p) => Padding(
                   padding: const EdgeInsets.only(bottom: 12, left: 17, right: 17),
-                  child: _PractaeCard(practae: p),
+                  child: _PractaeCard(practae: p, isCurrent: false),
                 ),
               ),
             ],
@@ -92,7 +92,7 @@ class _SectionHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(17, 0, 17, 0),
+      padding: const EdgeInsets.fromLTRB(22, 0, 17, 0),
       child: Text(
         title,
         style: AppFonts.bodyMedium(color: AppColors.text, fontWeight: semiBold),
@@ -102,9 +102,10 @@ class _SectionHeader extends StatelessWidget {
 }
 
 class _PractaeCard extends StatelessWidget {
-  final PractaeModel practae;
+  const _PractaeCard({required this.practae, this.isCurrent = true});
 
-  const _PractaeCard({required this.practae});
+  final PractaeModel practae;
+  final bool isCurrent;
 
   @override
   Widget build(BuildContext context) {
@@ -128,25 +129,27 @@ class _PractaeCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(practae.title, style: AppFonts.bodySmall(color: AppColors.text02)),
+                      Text(practae.planTitle, style: AppFonts.bodySmall(color: AppColors.text02)),
                       const SizedBox(height: 7),
-                      Text(practae.toLearn, style: AppFonts.bodyMedium()),
+                      Text(practae.title, style: AppFonts.bodyMedium()),
                       const SizedBox(height: 10),
                       Row(
                         children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                            decoration: BoxDecoration(
-                              color: Colors.grey.shade100,
-                              borderRadius: BorderRadius.circular(8),
-                              border: Border.all(color: black02),
+                          if (isCurrent) ...[
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                              decoration: BoxDecoration(
+                                color: Colors.grey.shade100,
+                                borderRadius: BorderRadius.circular(8),
+                                border: Border.all(color: black02),
+                              ),
+                              child: Text(
+                                _formatDuration(practae.duration),
+                                style: AppFonts.bodyXS(),
+                              ),
                             ),
-                            child: Text(
-                              _formatDuration(practae.duration),
-                              style: AppFonts.bodyXS(),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
+                            const SizedBox(width: 8),
+                          ],
                           Text('@${_formatTime(practae.date)}', style: AppFonts.bodyXS()),
                         ],
                       ),
@@ -164,6 +167,13 @@ class _PractaeCard extends StatelessWidget {
                 ),
               ],
             ),
+            if (isCurrent) ...[
+              const SizedBox(height: 12),
+              Text(
+                practae.toLearn,
+                style: AppFonts.bodySmall(color: AppColors.text01).copyWith(height: 1.6),
+              ),
+            ],
           ],
         ),
       ),

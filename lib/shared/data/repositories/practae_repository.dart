@@ -11,7 +11,25 @@ import 'package:practae/shared/domain/models/practae_model.dart';
 
 bool _mock = false;
 
-class PractaeRepository {
+/// Interface for PractaeRepository to enable dependency injection and testing.
+abstract class IPractaeRepository {
+  /// Get any incomplete practae for a specific learn plan (regardless of date)
+  PractaeModel? getIncompletePractaeForPlan(String learnPlanId);
+
+  /// Get the upcoming (pre-generated) practae for a specific learn plan
+  PractaeModel? getUpcomingForPlan(String learnPlanId);
+
+  /// Create a new practae
+  Future<void> create(PractaeModel practae);
+
+  /// Delete a practae by id
+  Future<void> delete(String id);
+
+  /// Delete all practae for a specific learn plan
+  Future<void> deleteAllForPlan(String learnPlanId);
+}
+
+class PractaeRepository implements IPractaeRepository {
   final DatastoreBox<PractaeLocalEntity> _box;
   final AuthService _auth;
 
@@ -43,6 +61,7 @@ class PractaeRepository {
     return entity?.toModel();
   }
 
+  @override
   Future<void> create(PractaeModel practae) async {
     await _box.create(practae.id, PractaeLocalEntity.fromModel(practae));
   }
@@ -51,6 +70,7 @@ class PractaeRepository {
     await _box.update(practae.id, PractaeLocalEntity.fromModel(practae));
   }
 
+  @override
   Future<void> delete(String id) async {
     await _box.delete(id);
   }
@@ -59,7 +79,7 @@ class PractaeRepository {
     return _box.getAll().map((e) => e.toModel()).toList();
   }
 
-  /// Get any incomplete practae for a specific learn plan (regardless of date)
+  @override
   PractaeModel? getIncompletePractaeForPlan(String learnPlanId) {
     final allPractae = getAll();
 
@@ -76,8 +96,7 @@ class PractaeRepository {
         });
   }
 
-  /// Get the upcoming (pre-generated) practae for a specific learn plan
-  /// Only returns practae scheduled for today or future
+  @override
   PractaeModel? getUpcomingForPlan(String learnPlanId) {
     final allPractae = getAll();
     final now = DateTime.now();
@@ -99,7 +118,7 @@ class PractaeRepository {
         });
   }
 
-  /// Delete all practae for a specific learn plan
+  @override
   Future<void> deleteAllForPlan(String learnPlanId) async {
     final allPractae = getAll();
     for (final practae in allPractae) {

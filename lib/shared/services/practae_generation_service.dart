@@ -13,9 +13,9 @@ const _log = AppLog('PractaeGenerationService');
 /// Service responsible for pre-generating practae items based on LearnPlan schedules.
 /// Uses a preload approach: each LearnPlan always has exactly one upcoming practae pre-generated.
 class PractaeGenerationService {
-  final PractaeRepository _practaeRepo;
-  final LearnPlanRepository _planRepo;
-  final PractaeContentService _contentService;
+  final IPractaeRepository _practaeRepo;
+  final ILearnPlanRepository _planRepo;
+  final IPractaeContentService _contentService;
   bool _generatingInProgress = false;
 
   PractaeGenerationService(this._practaeRepo, this._planRepo, this._contentService);

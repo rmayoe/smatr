@@ -19,7 +19,7 @@ class DisplayTimeLocalEntityAdapter
     };
     return DisplayTimeLocalEntity(
       startDateTime: fields[0] as DateTime,
-      recurrenceRule: fields[1] as String?,
+      schedule: fields[5] as ScheduleConfigLocalEntity,
       endDate: fields[2] as DateTime?,
     );
   }
@@ -30,8 +30,8 @@ class DisplayTimeLocalEntityAdapter
       ..writeByte(3)
       ..writeByte(0)
       ..write(obj.startDateTime)
-      ..writeByte(1)
-      ..write(obj.recurrenceRule)
+      ..writeByte(5)
+      ..write(obj.schedule)
       ..writeByte(2)
       ..write(obj.endDate);
   }

@@ -22,6 +22,7 @@ class AppRoutes {
       AppRoute.chat.toGoRoute(),
       AppRoute.planDetail.toGoRoute(),
       AppRoute.practaeContent.toGoRoute(),
+      AppRoute.databaseViewer.toGoRoute(),
       AppRoute.demoRoute.toGoRoute(),
     ],
   );

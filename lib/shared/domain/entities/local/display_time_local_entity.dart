@@ -1,4 +1,5 @@
 import 'package:hive/hive.dart';
+import 'package:practae/shared/domain/entities/local/schedule_config_local_entity.dart';
 import 'package:practae/shared/domain/models/display_time_model.dart';
 import 'package:practae/shared/domain/models/schedule_config.dart';
 
@@ -9,18 +10,18 @@ class DisplayTimeLocalEntity {
   @HiveField(0)
   final DateTime startDateTime;
 
-  @HiveField(1)
-  final String? recurrenceRule;
+  @HiveField(5)
+  final ScheduleConfigLocalEntity schedule;
 
   @HiveField(2)
   final DateTime? endDate;
 
-  DisplayTimeLocalEntity({required this.startDateTime, this.recurrenceRule, this.endDate});
+  DisplayTimeLocalEntity({required this.startDateTime, required this.schedule, this.endDate});
 
   factory DisplayTimeLocalEntity.fromModel(DisplayTimeModel model) {
     return DisplayTimeLocalEntity(
       startDateTime: model.startDateTime,
-      recurrenceRule: model.recurrenceRule,
+      schedule: ScheduleConfigLocalEntity.fromModel(model.schedule),
       endDate: model.endDate,
     );
   }
@@ -28,9 +29,7 @@ class DisplayTimeLocalEntity {
   DisplayTimeModel toModel() {
     return DisplayTimeModel(
       startDateTime: startDateTime,
-      schedule: recurrenceRule != null
-          ? ScheduleConfig.fromRRule(recurrenceRule!)
-          : const ScheduleConfig(),
+      schedule: schedule.toModel(),
       endDate: endDate,
     );
   }

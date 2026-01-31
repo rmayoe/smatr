@@ -4,6 +4,7 @@ import 'package:practae/shared/domain/entities/local/chat_history_local_entity.d
 import 'package:practae/shared/domain/entities/local/content_local_entity.dart';
 import 'package:practae/shared/domain/entities/local/display_time_local_entity.dart';
 import 'package:practae/shared/domain/entities/local/learn_plan_local_entity.dart';
+import 'package:practae/shared/domain/entities/local/schedule_config_local_entity.dart';
 import 'package:practae/shared/domain/entities/local/practae_local_entity.dart';
 import 'package:practae/shared/domain/entities/local/roadmap_local_entity.dart';
 import 'package:practae/shared/domain/entities/local/section_local_entity.dart';
@@ -38,6 +39,9 @@ class Datastore {
     }
     if (!Hive.isAdapterRegistered(22)) {
       Hive.registerAdapter(AISummaryLocalEntityAdapter());
+    }
+    if (!Hive.isAdapterRegistered(26)) {
+      Hive.registerAdapter(ScheduleConfigLocalEntityAdapter());
     }
     if (!Hive.isAdapterRegistered(23)) {
       Hive.registerAdapter(DisplayTimeLocalEntityAdapter());

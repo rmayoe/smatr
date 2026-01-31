@@ -4,6 +4,7 @@ import 'package:practae/app/app_page_transition.dart';
 import 'package:practae/features/auth/screens/sign_in_screen.dart';
 import 'package:practae/features/auth/screens/sign_up_screen.dart';
 import 'package:practae/features/chat/screens/chat_screen.dart';
+import 'package:practae/features/debug/screens/database_viewer_screen.dart';
 import 'package:practae/features/demo/demo_home.dart';
 import 'package:practae/features/home/screens/home_screen.dart';
 import 'package:practae/features/onboarding/screens/onboarding_screen.dart';
@@ -11,6 +12,7 @@ import 'package:practae/features/plan/screens/plan_detail_screen.dart';
 import 'package:practae/features/practae/screens/practae_content_screen.dart';
 
 part 'chat_route.dart';
+part 'database_viewer_route.dart';
 part 'demo_route.dart';
 part 'home_route.dart';
 part 'onboarding_route.dart';
@@ -49,4 +51,5 @@ abstract class AppRoute {
   static PlanDetailRoute get planDetail => const PlanDetailRoute();
   static PractaeContentRoute get practaeContent => const PractaeContentRoute();
   static DemoRoute get demoRoute => DemoRoute();
+  static DatabaseViewerRoute get databaseViewer => const DatabaseViewerRoute();
 }
