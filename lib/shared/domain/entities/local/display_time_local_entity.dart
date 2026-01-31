@@ -1,7 +1,6 @@
 import 'package:hive/hive.dart';
 import 'package:practae/shared/domain/entities/local/schedule_config_local_entity.dart';
 import 'package:practae/shared/domain/models/display_time_model.dart';
-import 'package:practae/shared/domain/models/schedule_config.dart';
 
 part 'display_time_local_entity.g.dart';
 

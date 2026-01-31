@@ -44,9 +44,7 @@ class ScheduleConfigLocalEntity {
     return ScheduleConfig(
       type: FrequencyType.values[typeIndex],
       selectedDays: selectedDayIndices.map((i) => DayOfWeek.values[i]).toSet(),
-      time: timeHour != null
-          ? TimeOfDayModel(hour: timeHour!, minute: timeMinute ?? 0)
-          : null,
+      time: timeHour != null ? TimeOfDayModel(hour: timeHour!, minute: timeMinute ?? 0) : null,
       customRRule: customRRule,
     );
   }

@@ -4,16 +4,13 @@ import 'package:practae/shared/domain/entities/local/chat_history_local_entity.d
 import 'package:practae/shared/domain/entities/local/content_local_entity.dart';
 import 'package:practae/shared/domain/entities/local/display_time_local_entity.dart';
 import 'package:practae/shared/domain/entities/local/learn_plan_local_entity.dart';
-import 'package:practae/shared/domain/entities/local/schedule_config_local_entity.dart';
 import 'package:practae/shared/domain/entities/local/practae_local_entity.dart';
 import 'package:practae/shared/domain/entities/local/roadmap_local_entity.dart';
+import 'package:practae/shared/domain/entities/local/schedule_config_local_entity.dart';
 import 'package:practae/shared/domain/entities/local/section_local_entity.dart';
 import 'package:practae/shared/domain/entities/local/section_roadmap_local_entity.dart';
 
-enum DatastoreDataString {
-  practae,
-  learnPlan,
-}
+enum DatastoreDataString { practae, learnPlan }
 
 class Datastore {
   static Future<void> initStorage() async {
