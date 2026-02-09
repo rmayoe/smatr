@@ -9,7 +9,7 @@ part of 'chat_history_local_entity.dart';
 class ChatHistoryLocalEntityAdapter
     extends TypeAdapter<ChatHistoryLocalEntity> {
   @override
-  final int typeId = 21;
+  final int typeId = 27;
 
   @override
   ChatHistoryLocalEntity read(BinaryReader reader) {

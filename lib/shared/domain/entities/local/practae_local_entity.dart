@@ -11,7 +11,7 @@ class PractaeLocalEntity {
   final String id;
 
   @HiveField(1)
-  final String planTitle;
+  final String agentTitle;
 
   @HiveField(2)
   final String title;
@@ -32,51 +32,45 @@ class PractaeLocalEntity {
   final int progressIndex;
 
   @HiveField(8)
-  final String? learnPlanId;
-
-  @HiveField(9)
-  final String? roadmapId;
+  final String? agentId;
 
   PractaeLocalEntity({
     required this.id,
-    required this.planTitle,
+    required this.agentTitle,
     required this.title,
     required this.toLearn,
     required this.content,
     required this.durationMinutes,
     required this.date,
     required this.progressIndex,
-    this.learnPlanId,
-    this.roadmapId,
+    this.agentId,
   });
 
   factory PractaeLocalEntity.fromModel(PractaeModel model) {
     return PractaeLocalEntity(
       id: model.id,
-      planTitle: model.planTitle,
+      agentTitle: model.agentTitle,
       title: model.title,
       toLearn: model.toLearn,
       content: ContentLocalEntity.fromModel(model.content),
       durationMinutes: model.duration.inMinutes,
       date: model.date,
       progressIndex: model.progress.index,
-      learnPlanId: model.learnPlanId,
-      roadmapId: model.roadmapId,
+      agentId: model.agentId,
     );
   }
 
   PractaeModel toModel() {
     return PractaeModel(
       id: id,
-      planTitle: planTitle,
+      agentTitle: agentTitle,
       title: title,
       toLearn: toLearn,
       content: content.toModel(),
       duration: Duration(minutes: durationMinutes),
       date: date,
       progress: PractaeProgress.values[progressIndex],
-      learnPlanId: learnPlanId,
-      roadmapId: roadmapId,
+      agentId: agentId,
     );
   }
 }

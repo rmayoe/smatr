@@ -129,7 +129,7 @@ class _PractaeCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(practae.planTitle, style: AppFonts.bodySmall(color: AppColors.text02)),
+                      Text(practae.agentTitle, style: AppFonts.bodySmall(color: AppColors.text02)),
                       const SizedBox(height: 7),
                       Text(practae.title, style: AppFonts.bodyMedium()),
                       const SizedBox(height: 10),

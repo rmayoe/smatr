@@ -1,11 +1,11 @@
 import 'package:practae/shared/ai/models/practae_content_result.dart';
 import 'package:practae/shared/ai/services/practae_content_service.dart';
-import 'package:practae/shared/data/repositories/learn_plan_repository.dart';
+import 'package:practae/shared/data/repositories/agent_repository.dart';
 import 'package:practae/shared/data/repositories/practae_repository.dart';
+import 'package:practae/shared/domain/models/agent_model.dart';
 import 'package:practae/shared/domain/models/content_data.dart';
-import 'package:practae/shared/domain/models/learn_plan_model.dart';
+import 'package:practae/shared/domain/models/personalize_data_model.dart';
 import 'package:practae/shared/domain/models/practae_model.dart';
-import 'package:practae/shared/domain/models/section_roadmap_model.dart';
 
 // ============================================================================
 // MANUAL MOCKS
@@ -19,14 +19,14 @@ class MockPractaeRepository implements IPractaeRepository {
   final List<PractaeModel> _allPractae = [];
   final List<PractaeModel> _createdPractae = [];
   final List<String> _deletedIds = [];
-  final List<String> _deletedPlanIds = [];
+  final List<String> _deletedAgentIds = [];
 
   // Stub setters
-  void stubGetIncompletePractaeForPlan(PractaeModel? practae) {
+  void stubGetIncompletePractaeForAgent(PractaeModel? practae) {
     _incompletePractaeToReturn = practae;
   }
 
-  void stubGetUpcomingForPlan(PractaeModel? practae) {
+  void stubGetUpcomingForAgent(PractaeModel? practae) {
     _upcomingPractaeToReturn = practae;
   }
 
@@ -38,11 +38,11 @@ class MockPractaeRepository implements IPractaeRepository {
   // Verification getters
   List<PractaeModel> get createdPractae => List.unmodifiable(_createdPractae);
   List<String> get deletedIds => List.unmodifiable(_deletedIds);
-  List<String> get deletedPlanIds => List.unmodifiable(_deletedPlanIds);
+  List<String> get deletedAgentIds => List.unmodifiable(_deletedAgentIds);
 
   bool wasCreateCalled() => _createdPractae.isNotEmpty;
   bool wasDeleteCalled(String id) => _deletedIds.contains(id);
-  bool wasDeleteAllForPlanCalled(String planId) => _deletedPlanIds.contains(planId);
+  bool wasDeleteAllForAgentCalled(String agentId) => _deletedAgentIds.contains(agentId);
 
   // Reset for between tests
   void reset() {
@@ -51,16 +51,16 @@ class MockPractaeRepository implements IPractaeRepository {
     _allPractae.clear();
     _createdPractae.clear();
     _deletedIds.clear();
-    _deletedPlanIds.clear();
+    _deletedAgentIds.clear();
   }
 
   @override
-  PractaeModel? getIncompletePractaeForPlan(String learnPlanId) {
+  PractaeModel? getIncompletePractaeForAgent(String agentId) {
     return _incompletePractaeToReturn;
   }
 
   @override
-  PractaeModel? getUpcomingForPlan(String learnPlanId) {
+  PractaeModel? getUpcomingForAgent(String agentId) {
     return _upcomingPractaeToReturn;
   }
 
@@ -77,57 +77,78 @@ class MockPractaeRepository implements IPractaeRepository {
   }
 
   @override
-  Future<void> deleteAllForPlan(String learnPlanId) async {
-    _deletedPlanIds.add(learnPlanId);
-    _allPractae.removeWhere((p) => p.learnPlanId == learnPlanId);
+  Future<void> deleteAllForAgent(String agentId) async {
+    _deletedAgentIds.add(agentId);
+    _allPractae.removeWhere((p) => p.agentId == agentId);
   }
 }
 
-/// Mock implementation of ILearnPlanRepository
-class MockLearnPlanRepository implements ILearnPlanRepository {
-  final Map<String, LearnPlanModel> _plans = {};
-  final List<LearnPlanModel> _updatedPlans = [];
+/// Mock implementation of IAgentRepository
+class MockAgentRepository implements IAgentRepository {
+  final Map<String, AgentModel> _agents = {};
+  final List<AgentModel> _createdAgents = [];
+  final List<AgentModel> _updatedAgents = [];
+  final List<String> _deletedIds = [];
 
   // Stub methods
-  void stubGet(String id, LearnPlanModel? plan) {
-    if (plan != null) {
-      _plans[id] = plan;
+  void stubGet(String id, AgentModel? agent) {
+    if (agent != null) {
+      _agents[id] = agent;
     } else {
-      _plans.remove(id);
+      _agents.remove(id);
     }
   }
 
-  void stubGetAll(List<LearnPlanModel> plans) {
-    _plans.clear();
-    for (final plan in plans) {
-      _plans[plan.id] = plan;
+  void stubGetAll(List<AgentModel> agents) {
+    _agents.clear();
+    for (final agent in agents) {
+      _agents[agent.id] = agent;
     }
   }
 
   // Verification getters
-  List<LearnPlanModel> get updatedPlans => List.unmodifiable(_updatedPlans);
-  bool wasUpdateCalled() => _updatedPlans.isNotEmpty;
-
-  LearnPlanModel? getLastUpdatedPlan() {
-    return _updatedPlans.isNotEmpty ? _updatedPlans.last : null;
-  }
+  List<AgentModel> get createdAgents => List.unmodifiable(_createdAgents);
+  List<AgentModel> get updatedAgents => List.unmodifiable(_updatedAgents);
+  List<String> get deletedIds => List.unmodifiable(_deletedIds);
+  bool wasCreateCalled() => _createdAgents.isNotEmpty;
+  bool wasUpdateCalled() => _updatedAgents.isNotEmpty;
 
   // Reset for between tests
   void reset() {
-    _plans.clear();
-    _updatedPlans.clear();
+    _agents.clear();
+    _createdAgents.clear();
+    _updatedAgents.clear();
+    _deletedIds.clear();
   }
 
   @override
-  LearnPlanModel? get(String id) => _plans[id];
+  AgentModel? get(String id) => _agents[id];
 
   @override
-  List<LearnPlanModel> getAll() => _plans.values.toList();
+  List<AgentModel> getAll() => _agents.values.toList();
 
   @override
-  Future<void> update(LearnPlanModel plan) async {
-    _plans[plan.id] = plan;
-    _updatedPlans.add(plan);
+  List<AgentModel> getActive() => _agents.values.where((a) => !a.isRetired).toList();
+
+  @override
+  List<AgentModel> getRetired() => _agents.values.where((a) => a.isRetired).toList();
+
+  @override
+  Future<void> create(AgentModel agent) async {
+    _createdAgents.add(agent);
+    _agents[agent.id] = agent;
+  }
+
+  @override
+  Future<void> update(AgentModel agent) async {
+    _updatedAgents.add(agent);
+    _agents[agent.id] = agent;
+  }
+
+  @override
+  Future<void> delete(String id) async {
+    _deletedIds.add(id);
+    _agents.remove(id);
   }
 }
 
@@ -137,7 +158,7 @@ class MockPractaeContentService implements IPractaeContentService {
   Exception? _exceptionToThrow;
   int generateContentCallCount = 0;
 
-  void stubGenerateContent(PractaeContentResult result) {
+  void stubGenerateAgentContent(PractaeContentResult result) {
     _contentResult = result;
     _exceptionToThrow = null;
   }
@@ -154,11 +175,11 @@ class MockPractaeContentService implements IPractaeContentService {
   }
 
   @override
-  Future<PractaeContentResult> generateContent({
-    required String planTitle,
-    required String planSummary,
-    required List<SectionRoadmapModel> roadmap,
-    required List<String> completedRoadmapIds,
+  Future<PractaeContentResult> generateAgentContent({
+    required String agentTitle,
+    required String agentSummary,
+    required List<String> preferredContent,
+    List<PersonalizeDataModel>? personalization,
   }) async {
     generateContentCallCount++;
 
@@ -171,7 +192,6 @@ class MockPractaeContentService implements IPractaeContentService {
 
   PractaeContentResult _createDefaultResult() {
     return PractaeContentResult(
-      roadmapId: 'default-roadmap',
       title: 'Default Title',
       toLearn: 'Default learning',
       duration: const Duration(minutes: 15),

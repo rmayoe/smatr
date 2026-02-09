@@ -2,7 +2,7 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:practae/di.dart';
 import 'package:practae/enums/cubit_status.dart';
-import 'package:practae/features/plan/services/draft_plan_service.dart';
+import 'package:practae/features/agent/services/draft_agent_service.dart';
 import 'package:practae/shared/domain/models/section_roadmap_model.dart';
 
 part 'roadmap_state.dart';
@@ -12,28 +12,22 @@ part 'roadmap_state.dart';
 class RoadmapCubit extends Cubit<RoadmapState> {
   RoadmapCubit() : super(const RoadmapState());
 
-  final _draftService = gi<DraftPlanService>();
+  final _draftService = gi<DraftAgentService>();
 
-  /// Load sections from draft plan
+  /// Load sections from draft - no roadmap in agents, just return empty
   void loadFromDraft() {
-    final draft = _draftService.draft;
-    if (draft != null) {
-      emit(state.copyWith(sections: draft.roadmap, status: CubitStatus.success));
-    }
+    // Agents don't have roadmaps - this cubit is deprecated
+    emit(state.copyWith(sections: [], status: CubitStatus.success));
   }
 
-  /// Refresh sections from draft (called after AI updates roadmap)
+  /// Refresh sections from draft (deprecated for agents)
   void refreshFromDraft() {
     loadFromDraft();
   }
 
-  /// Update a single section by index (called after AI edits a section)
+  /// Update a single section by index (deprecated for agents)
   void updateSection(int index, SectionRoadmapModel section) {
-    if (index < 0 || index >= state.sections.length) return;
-
-    final updatedSections = List<SectionRoadmapModel>.from(state.sections);
-    updatedSections[index] = section;
-    emit(state.copyWith(sections: updatedSections));
+    // No-op for agents
   }
 
   /// Update current page/section index for PageView navigation

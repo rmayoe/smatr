@@ -12,4 +12,8 @@ class AppImages {
   static const String stack = '$_icons/stack.svg';
   static const String stats = '$_icons/stats.svg';
   static const String user = '$_icons/user.svg';
+  static const String arrowUp = '$_icons/arrow_up.svg';
+  static const String arrowUpCircle = '$_icons/arrow_up_circle.svg';
+  static const String squid = '$_icons/squid.svg';
+  static const String close = '$_icons/close.svg';
 }

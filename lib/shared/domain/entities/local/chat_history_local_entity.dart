@@ -4,7 +4,7 @@ import 'package:practae/shared/domain/models/chat_history_model.dart';
 
 part 'chat_history_local_entity.g.dart';
 
-@HiveType(typeId: 21)
+@HiveType(typeId: 27)
 class ChatHistoryLocalEntity {
   @HiveField(0)
   final String id;
@@ -15,11 +15,7 @@ class ChatHistoryLocalEntity {
   @HiveField(2)
   final String message;
 
-  ChatHistoryLocalEntity({
-    required this.id,
-    required this.chatTypeIndex,
-    required this.message,
-  });
+  ChatHistoryLocalEntity({required this.id, required this.chatTypeIndex, required this.message});
 
   factory ChatHistoryLocalEntity.fromModel(ChatHistoryModel model) {
     return ChatHistoryLocalEntity(
@@ -30,10 +26,6 @@ class ChatHistoryLocalEntity {
   }
 
   ChatHistoryModel toModel() {
-    return ChatHistoryModel(
-      id: id,
-      chatType: ChatType.values[chatTypeIndex],
-      message: message,
-    );
+    return ChatHistoryModel(id: id, chatType: ChatType.values[chatTypeIndex], message: message);
   }
 }

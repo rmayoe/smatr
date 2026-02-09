@@ -9,50 +9,42 @@ class PractaeFixtures {
   /// Creates a basic PractaeModel with sensible defaults
   static PractaeModel create({
     String id = 'practae-1',
-    String planTitle = 'Test Plan',
+    String agentTitle = 'Test Agent',
     String title = 'Test Practae',
     String toLearn = 'Learn something useful',
     ContentData? content,
     Duration duration = const Duration(minutes: 15),
     DateTime? date,
     PractaeProgress progress = PractaeProgress.notStarted,
-    String? learnPlanId = 'plan-1',
-    String? roadmapId,
+    String? agentId = 'agent-1',
   }) {
     return PractaeModel(
       id: id,
-      planTitle: planTitle,
+      agentTitle: agentTitle,
       title: title,
       toLearn: toLearn,
       content: content ?? createArticleContent(),
       duration: duration,
       date: date ?? DateTime.now(),
       progress: progress,
-      learnPlanId: learnPlanId,
-      roadmapId: roadmapId,
+      agentId: agentId,
     );
   }
 
   /// Creates a completed practae
   static PractaeModel createCompleted({
     String id = 'practae-completed',
-    String? learnPlanId = 'plan-1',
-    String? roadmapId = 'roadmap-1',
+    String? agentId = 'agent-1',
   }) {
-    return create(
-      id: id,
-      progress: PractaeProgress.completed,
-      learnPlanId: learnPlanId,
-      roadmapId: roadmapId,
-    );
+    return create(id: id, progress: PractaeProgress.completed, agentId: agentId);
   }
 
   /// Creates an in-progress practae
   static PractaeModel createInProgress({
     String id = 'practae-in-progress',
-    String? learnPlanId = 'plan-1',
+    String? agentId = 'agent-1',
   }) {
-    return create(id: id, progress: PractaeProgress.inProgress, learnPlanId: learnPlanId);
+    return create(id: id, progress: PractaeProgress.inProgress, agentId: agentId);
   }
 
   /// Creates a practae scheduled for a specific date

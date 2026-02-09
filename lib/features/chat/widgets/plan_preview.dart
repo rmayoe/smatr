@@ -5,7 +5,7 @@ class _PlanPreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final draft = gi<DraftPlanService>().draft;
+    final draft = gi<DraftAgentService>().draft;
 
     if (draft == null) {
       return const SizedBox.shrink();
@@ -32,7 +32,7 @@ class _PlanPreview extends StatelessWidget {
               ),
               const SizedBox(width: 10),
               const Text(
-                'Plan Preview',
+                'Agent Preview',
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
@@ -51,18 +51,12 @@ class _PlanPreview extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 6),
-          Text(draft.viewSummary, style: const TextStyle(fontSize: 14, color: AppColors.darkGray7)),
-          if (draft.roadmap.isNotEmpty) ...[
-            const SizedBox(height: 8),
-            Text(
-              '${draft.roadmap.length} sections',
-              style: const TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w500,
-                color: AppColors.darkGray7,
-              ),
-            ),
-          ],
+          Text(
+            draft.preferredContent.isNotEmpty
+                ? 'Interests: ${draft.preferredContent.join(", ")}'
+                : 'No preferences yet',
+            style: const TextStyle(fontSize: 14, color: AppColors.darkGray7),
+          ),
         ],
       ),
     );

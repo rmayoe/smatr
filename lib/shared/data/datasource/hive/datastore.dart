@@ -1,16 +1,20 @@
 import 'package:hive_flutter/hive_flutter.dart';
+import 'package:practae/shared/domain/entities/local/agent_local_entity.dart';
 import 'package:practae/shared/domain/entities/local/ai_summary_local_entity.dart';
 import 'package:practae/shared/domain/entities/local/chat_history_local_entity.dart';
 import 'package:practae/shared/domain/entities/local/content_local_entity.dart';
 import 'package:practae/shared/domain/entities/local/display_time_local_entity.dart';
-import 'package:practae/shared/domain/entities/local/learn_plan_local_entity.dart';
+import 'package:practae/shared/domain/entities/local/personalize_data_local_entity.dart';
+import 'package:practae/shared/domain/entities/local/post_comment_local_entity.dart';
+import 'package:practae/shared/domain/entities/local/post_content_local_entity.dart';
+import 'package:practae/shared/domain/entities/local/post_local_entity.dart';
 import 'package:practae/shared/domain/entities/local/practae_local_entity.dart';
 import 'package:practae/shared/domain/entities/local/roadmap_local_entity.dart';
 import 'package:practae/shared/domain/entities/local/schedule_config_local_entity.dart';
 import 'package:practae/shared/domain/entities/local/section_local_entity.dart';
 import 'package:practae/shared/domain/entities/local/section_roadmap_local_entity.dart';
 
-enum DatastoreDataString { practae, learnPlan }
+enum DatastoreDataString { practae, agent, posts }
 
 class Datastore {
   static Future<void> initStorage() async {
@@ -27,11 +31,8 @@ class Datastore {
       Hive.registerAdapter(SectionLocalEntityAdapter());
     }
 
-    // Register LearnPlan-related adapters
-    if (!Hive.isAdapterRegistered(20)) {
-      Hive.registerAdapter(LearnPlanLocalEntityAdapter());
-    }
-    if (!Hive.isAdapterRegistered(21)) {
+    // Register adapters for legacy support (can be removed if no migration needed)
+    if (!Hive.isAdapterRegistered(27)) {
       Hive.registerAdapter(ChatHistoryLocalEntityAdapter());
     }
     if (!Hive.isAdapterRegistered(22)) {
@@ -48,6 +49,25 @@ class Datastore {
     }
     if (!Hive.isAdapterRegistered(25)) {
       Hive.registerAdapter(RoadmapLocalEntityAdapter());
+    }
+
+    // Register Agent-related adapters
+    if (!Hive.isAdapterRegistered(21)) {
+      Hive.registerAdapter(AgentLocalEntityAdapter());
+    }
+    if (!Hive.isAdapterRegistered(28)) {
+      Hive.registerAdapter(PersonalizeDataLocalEntityAdapter());
+    }
+
+    // Register Post-related adapters (for social feed)
+    if (!Hive.isAdapterRegistered(30)) {
+      Hive.registerAdapter(PostContentLocalEntityAdapter());
+    }
+    if (!Hive.isAdapterRegistered(31)) {
+      Hive.registerAdapter(PostLocalEntityAdapter());
+    }
+    if (!Hive.isAdapterRegistered(32)) {
+      Hive.registerAdapter(PostCommentLocalEntityAdapter());
     }
   }
 

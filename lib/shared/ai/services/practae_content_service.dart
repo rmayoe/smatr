@@ -6,19 +6,19 @@ import 'package:practae/shared/ai/base/base_gemini_service.dart';
 import 'package:practae/shared/ai/functions/generate_practae_content_function.dart';
 import 'package:practae/shared/ai/models/ai_response.dart';
 import 'package:practae/shared/ai/models/practae_content_result.dart';
-import 'package:practae/shared/domain/models/section_roadmap_model.dart';
+import 'package:practae/shared/domain/models/personalize_data_model.dart';
 import 'package:practae/shared/utils/logg.dart';
 
 const _log = AppLog('PractaeContentService');
 
 /// Interface for PractaeContentService to enable dependency injection and testing.
 abstract class IPractaeContentService {
-  /// Generate content for a practae based on the learning plan's roadmap
-  Future<PractaeContentResult> generateContent({
-    required String planTitle,
-    required String planSummary,
-    required List<SectionRoadmapModel> roadmap,
-    required List<String> completedRoadmapIds,
+  /// Generate content for a practae based on agent configuration
+  Future<PractaeContentResult> generateAgentContent({
+    required String agentTitle,
+    required String agentSummary,
+    required List<String> preferredContent,
+    List<PersonalizeDataModel>? personalization,
   });
 }
 
@@ -33,30 +33,30 @@ class PractaeContentService extends BaseGeminiService implements IPractaeContent
 
     await initialize(
       systemPromptText: systemPrompt,
-      // Note: Don't use onlyFunctionCalls - it can cause Content format issues
+      onlyFunctionCalls: true, // Force function calls instead of text JSON
     );
   }
 
   @override
-  /// Generate content for a practae based on the learning plan's roadmap
-  Future<PractaeContentResult> generateContent({
-    required String planTitle,
-    required String planSummary,
-    required List<SectionRoadmapModel> roadmap,
-    required List<String> completedRoadmapIds,
+  /// Generate content for a practae based on agent configuration
+  Future<PractaeContentResult> generateAgentContent({
+    required String agentTitle,
+    required String agentSummary,
+    required List<String> preferredContent,
+    List<PersonalizeDataModel>? personalization,
   }) async {
     // Clear chat history to avoid any stale/corrupted state
     clearHistory();
 
-    final prompt = _buildGenerationPrompt(
-      planTitle: planTitle,
-      planSummary: planSummary,
-      roadmap: roadmap,
-      completedRoadmapIds: completedRoadmapIds,
+    final prompt = _buildAgentGenerationPrompt(
+      agentTitle: agentTitle,
+      agentSummary: agentSummary,
+      preferredContent: preferredContent,
+      personalization: personalization,
     );
 
-    _log.debug('generateContent', 'Generating content for plan: $planTitle');
-    _log.debug('generateContent', 'Prompt length: ${prompt.length}');
+    _log.debug('generateAgentContent', 'Generating content for agent: $agentTitle');
+    _log.debug('generateAgentContent', 'Prompt length: ${prompt.length}');
 
     // Validate prompt isn't empty
     if (prompt.trim().isEmpty) {
@@ -71,7 +71,7 @@ class PractaeContentService extends BaseGeminiService implements IPractaeContent
     subscription = responseStream.listen(
       (response) {
         _log.debug(
-          'generateContent',
+          'generateAgentContent',
           'Received response: ${response.text?.length ?? 0} chars, ${response.functionCalls.length} function calls',
         );
         if (response.functionCalls.isNotEmpty) {
@@ -84,7 +84,7 @@ class PractaeContentService extends BaseGeminiService implements IPractaeContent
               }
               subscription.cancel();
             } catch (e) {
-              _log.error('generateContent', 'Failed to parse function response: $e');
+              _log.error('generateAgentContent', 'Failed to parse function response: $e');
               if (!completer.isCompleted) {
                 completer.completeError(e);
               }
@@ -94,7 +94,7 @@ class PractaeContentService extends BaseGeminiService implements IPractaeContent
         }
       },
       onError: (error) {
-        _log.error('generateContent', 'Stream error: $error');
+        _log.error('generateAgentContent', 'Stream error: $error');
         if (!completer.isCompleted) {
           completer.completeError(error);
         }
@@ -106,7 +106,7 @@ class PractaeContentService extends BaseGeminiService implements IPractaeContent
     try {
       await sendMessage(prompt);
     } catch (e) {
-      _log.error('generateContent', 'Failed to send message: $e');
+      _log.error('generateAgentContent', 'Failed to send message: $e');
       subscription.cancel();
       rethrow;
     }
@@ -121,38 +121,39 @@ class PractaeContentService extends BaseGeminiService implements IPractaeContent
     );
   }
 
-  /// Build the prompt for generating practae content
-  String _buildGenerationPrompt({
-    required String planTitle,
-    required String planSummary,
-    required List<SectionRoadmapModel> roadmap,
-    required List<String> completedRoadmapIds,
+  /// Build the prompt for generating practae content from agent
+  String _buildAgentGenerationPrompt({
+    required String agentTitle,
+    required String agentSummary,
+    required List<String> preferredContent,
+    List<PersonalizeDataModel>? personalization,
   }) {
     final buffer = StringBuffer();
 
-    buffer.writeln('## Learning Plan: $planTitle');
+    buffer.writeln('## Learning Agent: $agentTitle');
     buffer.writeln();
     buffer.writeln('### Summary');
-    buffer.writeln(planSummary);
+    buffer.writeln(agentSummary);
     buffer.writeln();
-    buffer.writeln('### Roadmap Progress');
+    buffer.writeln('### Preferred Content Format');
+    buffer.writeln(preferredContent.join(', '));
     buffer.writeln();
 
-    for (final section in roadmap) {
-      buffer.writeln('**${section.title}** - ${section.desc}');
-      for (final item in section.roadmaps) {
-        final isCompleted = completedRoadmapIds.contains(item.id);
-        final status = isCompleted ? '✓' : '○';
-        buffer.writeln('  [$status] ${item.title} (ID: ${item.id})');
+    if (personalization != null && personalization.isNotEmpty) {
+      buffer.writeln('### User Preferences');
+      for (final pref in personalization) {
+        buffer.writeln('- ${pref.question}: ${pref.selectedAnswers.join(", ")}');
       }
       buffer.writeln();
     }
 
     buffer.writeln('### Task');
     buffer.writeln(
-      'Generate learning content for the NEXT uncompleted roadmap item (marked with ○).',
+      'Generate engaging learning content for this agent based on the topic and user preferences.',
     );
-    buffer.writeln('If all items are completed, generate a review/recap session.');
+    buffer.writeln(
+      'Create fresh, progressive content that helps the user learn about ${agentTitle}.',
+    );
 
     return buffer.toString();
   }

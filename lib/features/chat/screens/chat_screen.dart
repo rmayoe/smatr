@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:practae/di.dart';
 import 'package:practae/enums/cubit_status.dart';
+import 'package:practae/features/agent/services/draft_agent_service.dart';
 import 'package:practae/features/chat/logic/plan_chat_cubit.dart';
 import 'package:practae/features/chat/logic/roadmap_cubit.dart';
 import 'package:practae/features/chat/models/chat_message_model.dart';
@@ -9,8 +10,7 @@ import 'package:practae/features/chat/screens/personalization_screen.dart';
 import 'package:practae/features/chat/screens/plan_creation_loading_screen.dart';
 import 'package:practae/features/chat/screens/roadmap_screen.dart';
 import 'package:practae/features/chat/widgets/roadmap_preview_card.dart';
-import 'package:practae/features/plan/services/draft_plan_service.dart';
-import 'package:practae/shared/ai/services/plan_chat_service.dart';
+import 'package:practae/shared/ai/services/agent_chat_service.dart';
 import 'package:practae/shared/domain/models/personalize_data_model.dart';
 import 'package:practae/shared/utils/app_colors.dart';
 import 'package:practae/shared/utils/app_fonts.dart';
@@ -30,7 +30,7 @@ class ChatScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) => PlanChatCubit(PlanChatService())..initialize(),
+      create: (context) => PlanChatCubit(AgentChatService())..initialize(),
       child: const _ChatScreenContent(),
     );
   }

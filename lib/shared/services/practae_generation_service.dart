@@ -1,182 +1,131 @@
 import 'package:practae/shared/ai/services/practae_content_service.dart';
-import 'package:practae/shared/data/repositories/learn_plan_repository.dart';
+import 'package:practae/shared/data/repositories/agent_repository.dart';
 import 'package:practae/shared/data/repositories/practae_repository.dart';
 import 'package:practae/shared/domain/enums/practae_progress.dart';
+import 'package:practae/shared/domain/models/agent_model.dart';
 import 'package:practae/shared/domain/models/content_data.dart';
-import 'package:practae/shared/domain/models/learn_plan_model.dart';
 import 'package:practae/shared/domain/models/practae_model.dart';
 import 'package:practae/shared/utils/logg.dart';
 import 'package:uuid/uuid.dart';
 
 const _log = AppLog('PractaeGenerationService');
 
-/// Service responsible for pre-generating practae items based on LearnPlan schedules.
-/// Uses a preload approach: each LearnPlan always has exactly one upcoming practae pre-generated.
+/// Service responsible for pre-generating practae items based on Agent preferences.
+/// Uses a preload approach: each Agent always has exactly one upcoming practae pre-generated.
 class PractaeGenerationService {
   final IPractaeRepository _practaeRepo;
-  final ILearnPlanRepository _planRepo;
+  final IAgentRepository _agentRepo;
   final IPractaeContentService _contentService;
   bool _generatingInProgress = false;
 
-  PractaeGenerationService(this._practaeRepo, this._planRepo, this._contentService);
+  PractaeGenerationService(this._practaeRepo, this._agentRepo, this._contentService);
 
-  Future<void> ensureAllPlansHaveUpcomingPractae() async {
+  Future<void> ensureAllAgentsHaveUpcomingPractae() async {
     if (_generatingInProgress) return;
     _generatingInProgress = true;
 
-    final allPlans = _planRepo.getAll();
-    print('#--> all ${allPlans.length}');
+    final allAgents = _agentRepo.getAll();
+    print('#--> all agents ${allAgents.length}');
 
-    for (final plan in allPlans) {
-      await ensurePlanHasUpcomingPractae(plan.id);
+    for (final agent in allAgents) {
+      if (!agent.isRetired) {
+        await ensureAgentHasUpcomingPractae(agent.id);
+      }
     }
     _generatingInProgress = false;
   }
 
-  /// Ensure a specific plan has an upcoming practae pre-generated.
+  /// Ensure a specific agent has an upcoming practae pre-generated.
   /// If any incomplete practae exists (past or future), does nothing.
   /// Only generates new practae when all previous ones are completed.
-  Future<void> ensurePlanHasUpcomingPractae(String planId) async {
-    final plan = await _planRepo.get(planId);
-    if (plan == null) return;
+  Future<void> ensureAgentHasUpcomingPractae(String agentId) async {
+    final agent = await _agentRepo.get(agentId);
+    if (agent == null) return;
 
     // Check for ANY incomplete practae (regardless of date - past or future)
-    final existingIncomplete = _practaeRepo.getIncompletePractaeForPlan(planId);
+    final existingIncomplete = _practaeRepo.getIncompletePractaeForAgent(agentId);
 
     if (existingIncomplete != null) {
       // Incomplete practae exists (could be past or future), don't generate new one
       // User must complete the existing one first
       _log.debug(
-        'ensurePlanHasUpcomingPractae',
-        'Plan $planId has incomplete practae ${existingIncomplete.id}, skipping generation',
+        'ensureAgentHasUpcomingPractae',
+        'Agent $agentId has incomplete practae ${existingIncomplete.id}, skipping generation',
       );
       return;
     }
 
-    // No incomplete practae exists, generate new one for this plan
-    await _generatePractaeForPlan(plan);
+    // No incomplete practae exists, generate new one for this agent
+    await _generatePractaeForAgent(agent);
   }
 
-  /// Called when a practae is marked as completed.
-  /// Updates plan's completedRoadmapIds and generates the next practae.
+  /// Called when a practae is marked as completed for an agent.
+  /// Generates the next practae.
   Future<void> onPractaeCompleted(PractaeModel completedPractae) async {
-    if (completedPractae.learnPlanId == null) return;
+    if (completedPractae.agentId == null) return;
 
-    // Update plan's completed roadmap IDs
-    if (completedPractae.roadmapId != null) {
-      final plan = await _planRepo.get(completedPractae.learnPlanId!);
-      if (plan != null && !plan.completedRoadmapIds.contains(completedPractae.roadmapId)) {
-        final updatedPlan = plan.copyWith(
-          completedRoadmapIds: [...plan.completedRoadmapIds, completedPractae.roadmapId!],
-        );
-        await _planRepo.update(updatedPlan);
-        _log.debug('onPractaeCompleted', 'Updated completedRoadmapIds for plan ${plan.id}');
-      }
-    }
-
-    // Generate next practae for this plan
-    await ensurePlanHasUpcomingPractae(completedPractae.learnPlanId!);
+    // Generate next practae for this agent
+    await ensureAgentHasUpcomingPractae(completedPractae.agentId!);
   }
 
-  /// Called when a plan's schedule is changed.
-  /// Deletes existing upcoming practae and generates new one with correct date.
-  Future<void> onScheduleChanged(String planId) async {
-    // Delete existing upcoming practae for this plan
-    final existing = _practaeRepo.getUpcomingForPlan(planId);
-    if (existing != null) {
-      await _practaeRepo.delete(existing.id);
-    }
-
-    // Generate new one with updated schedule
-    await ensurePlanHasUpcomingPractae(planId);
-  }
-
-  /// Called when a plan is deleted.
+  /// Called when an agent is deleted.
   /// Removes all associated practae.
-  Future<void> onPlanDeleted(String planId) async {
-    await _practaeRepo.deleteAllForPlan(planId);
+  Future<void> onAgentDeleted(String agentId) async {
+    await _practaeRepo.deleteAllForAgent(agentId);
   }
 
-  /// Generate a new practae for a specific plan using AI content generation
-  Future<void> _generatePractaeForPlan(LearnPlanModel plan) async {
-    final schedule = plan.displayTime.schedule;
-    final nextDate = schedule.getNextScheduledDate(DateTime.now());
-
+  /// Generate a new practae for a specific agent using AI content generation
+  Future<void> _generatePractaeForAgent(AgentModel agent) async {
     try {
-      // Generate content using AI (knows which items are completed)
-      _log.debug(
-        '_generatePractaeForPlan',
-        'Generating AI content for plan: ${plan.title}, next date: ${nextDate.toString().split(' ')[0]}',
-      );
+      _log.debug('_generatePractaeForAgent', 'Generating AI content for agent: ${agent.title}');
 
-      final contentResult = await _contentService.generateContent(
-        planTitle: plan.title,
-        planSummary: plan.viewSummary,
-        roadmap: plan.roadmap,
-        completedRoadmapIds: plan.completedRoadmapIds,
+      // Generate content using AI with agent preferences
+      final contentResult = await _contentService.generateAgentContent(
+        agentTitle: agent.title,
+        agentSummary: agent.summary.summary,
+        preferredContent: agent.preferredContent,
+        personalization: agent.personalization,
       );
 
       final practae = PractaeModel(
         id: const Uuid().v4(),
-        planTitle: plan.title,
+        agentTitle: agent.title,
         title: contentResult.title,
         toLearn: contentResult.toLearn,
         content: contentResult.content,
         duration: contentResult.duration,
-        date: nextDate,
+        date: DateTime.now(),
         progress: PractaeProgress.notStarted,
-        learnPlanId: plan.id,
-        roadmapId: contentResult.roadmapId,
+        agentId: agent.id,
       );
 
       await _practaeRepo.create(practae);
-      _log.debug('_generatePractaeForPlan', 'Created practae: ${practae.title}');
+      _log.debug('_generatePractaeForAgent', 'Created practae: ${practae.title}');
     } catch (e) {
-      // Fallback to basic content if AI fails
-      _log.error('_generatePractaeForPlan', 'AI generation failed, using fallback: $e');
-      await _generateFallbackPractae(plan, nextDate);
+      _log.error('_generatePractaeForAgent', 'AI generation failed: $e');
+      await _generateFallbackAgentPractae(agent);
     }
   }
 
-  /// Generate fallback practae content when AI fails
-  Future<void> _generateFallbackPractae(LearnPlanModel plan, DateTime nextDate) async {
-    // Find next uncompleted roadmap item
-    String? nextRoadmapId;
-    String title = plan.title;
-    String toLearn = 'Continue your learning journey';
-
-    for (final section in plan.roadmap) {
-      for (final item in section.roadmaps) {
-        if (!plan.completedRoadmapIds.contains(item.id)) {
-          nextRoadmapId = item.id;
-          title = item.title;
-          toLearn = 'Learn about ${item.title}';
-          break;
-        }
-      }
-      if (nextRoadmapId != null) break;
-    }
-
-    // Create fallback content
+  /// Generate fallback practae content for agent when AI fails
+  Future<void> _generateFallbackAgentPractae(AgentModel agent) async {
     final content = ArticleContentData(
       id: const Uuid().v4(),
-      title: title,
+      title: agent.title,
       body:
-          'Content for $title will be available soon. '
-          'In the meantime, review your previous learning materials and practice what you\'ve learned.',
+          'Content for ${agent.title} will be available soon. Review your learning preferences and try again later.',
     );
 
     final practae = PractaeModel(
       id: const Uuid().v4(),
-      planTitle: plan.title,
-      title: title,
-      toLearn: toLearn,
+      agentTitle: agent.title,
+      title: agent.title,
+      toLearn: 'Continue learning about ${agent.title}',
       content: content,
       duration: const Duration(minutes: 15),
-      date: nextDate,
+      date: DateTime.now(),
       progress: PractaeProgress.notStarted,
-      learnPlanId: plan.id,
-      roadmapId: nextRoadmapId,
+      agentId: agent.id,
     );
 
     await _practaeRepo.create(practae);

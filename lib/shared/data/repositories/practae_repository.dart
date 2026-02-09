@@ -13,11 +13,11 @@ bool _mock = false;
 
 /// Interface for PractaeRepository to enable dependency injection and testing.
 abstract class IPractaeRepository {
-  /// Get any incomplete practae for a specific learn plan (regardless of date)
-  PractaeModel? getIncompletePractaeForPlan(String learnPlanId);
+  /// Get any incomplete practae for a specific agent (regardless of date)
+  PractaeModel? getIncompletePractaeForAgent(String agentId);
 
-  /// Get the upcoming (pre-generated) practae for a specific learn plan
-  PractaeModel? getUpcomingForPlan(String learnPlanId);
+  /// Get the upcoming (pre-generated) practae for a specific agent
+  PractaeModel? getUpcomingForAgent(String agentId);
 
   /// Create a new practae
   Future<void> create(PractaeModel practae);
@@ -25,8 +25,8 @@ abstract class IPractaeRepository {
   /// Delete a practae by id
   Future<void> delete(String id);
 
-  /// Delete all practae for a specific learn plan
-  Future<void> deleteAllForPlan(String learnPlanId);
+  /// Delete all practae for a specific agent
+  Future<void> deleteAllForAgent(String agentId);
 }
 
 class PractaeRepository implements IPractaeRepository {
@@ -80,13 +80,13 @@ class PractaeRepository implements IPractaeRepository {
   }
 
   @override
-  PractaeModel? getIncompletePractaeForPlan(String learnPlanId) {
+  PractaeModel? getIncompletePractaeForAgent(String agentId) {
     final allPractae = getAll();
 
-    // Find ANY practae for this plan that is not completed (past or future)
+    // Find ANY practae for this agent that is not completed
     return allPractae
         .where((p) {
-          if (p.learnPlanId != learnPlanId) return false;
+          if (p.agentId != agentId) return false;
           final notCompleted = p.progress != PractaeProgress.completed;
           return notCompleted;
         })
@@ -97,16 +97,16 @@ class PractaeRepository implements IPractaeRepository {
   }
 
   @override
-  PractaeModel? getUpcomingForPlan(String learnPlanId) {
+  PractaeModel? getUpcomingForAgent(String agentId) {
     final allPractae = getAll();
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
 
-    // Find practae for this plan that is scheduled for today or future
+    // Find practae for this agent that is scheduled for today or future
     // and not yet completed
     return allPractae
         .where((p) {
-          if (p.learnPlanId != learnPlanId) return false;
+          if (p.agentId != agentId) return false;
           final practaeDate = DateTime(p.date.year, p.date.month, p.date.day);
           final isNotPast = !practaeDate.isBefore(today);
           final notCompleted = p.progress != PractaeProgress.completed;
@@ -119,10 +119,10 @@ class PractaeRepository implements IPractaeRepository {
   }
 
   @override
-  Future<void> deleteAllForPlan(String learnPlanId) async {
+  Future<void> deleteAllForAgent(String agentId) async {
     final allPractae = getAll();
     for (final practae in allPractae) {
-      if (practae.learnPlanId == learnPlanId) {
+      if (practae.agentId == agentId) {
         await delete(practae.id);
       }
     }

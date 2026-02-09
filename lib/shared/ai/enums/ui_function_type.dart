@@ -2,10 +2,9 @@
 /// These functions trigger UI actions (isClientSide: true) and don't return data to AI.
 enum UIFunctionType {
   showFrequencyUI('show_frequency_ui'),
-  showRoadmapPromptUI('show_roadmap_prompt_ui'),
   showPersonalizeUI('show_personalize_ui'),
   previewPlan('preview_plan'),
-  showRoadmapUI('show_roadmap_ui');
+  previewAgent('preview_agent');
 
   const UIFunctionType(this.functionName);
 

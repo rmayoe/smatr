@@ -112,7 +112,7 @@ class MockPractaeDatastore extends DatastoreBox<PractaeLocalEntity> {
   }) {
     return PractaeLocalEntity(
       id: id,
-      planTitle: 'Mock Plan',
+      agentTitle: 'Mock Agent',
       title: title,
       toLearn: toLearn,
       content: ContentLocalEntity(

@@ -7,14 +7,12 @@ class ContentResultFixtures {
 
   /// Creates a basic PractaeContentResult with sensible defaults
   static PractaeContentResult create({
-    String roadmapId = 'roadmap-1',
     String title = 'Test Content Title',
     String toLearn = 'What you will learn',
     Duration duration = const Duration(minutes: 15),
     ContentData? content,
   }) {
     return PractaeContentResult(
-      roadmapId: roadmapId,
       title: title,
       toLearn: toLearn,
       duration: duration,

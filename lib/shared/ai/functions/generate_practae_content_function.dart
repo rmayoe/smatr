@@ -10,9 +10,8 @@ class GeneratePractaeContentFunction extends BaseFunctionCall {
   FunctionDeclaration toDeclaration() {
     return FunctionDeclaration(
       name,
-      'Generate learning content for a daily practae session based on the roadmap',
+      'Generate learning content for a daily practae session based on the agent topic',
       parameters: {
-        'roadmapId': Schema.string(description: 'The ID of the roadmap item this content covers'),
         'title': Schema.string(
           description: 'Title for this practae session (the specific topic being learned)',
         ),

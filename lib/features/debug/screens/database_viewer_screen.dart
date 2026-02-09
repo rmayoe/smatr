@@ -3,17 +3,12 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:practae/shared/data/datasource/hive/datastore.dart';
+import 'package:practae/shared/domain/entities/local/agent_local_entity.dart';
 import 'package:practae/shared/domain/entities/local/ai_summary_local_entity.dart';
 import 'package:practae/shared/domain/entities/local/chat_history_local_entity.dart';
 import 'package:practae/shared/domain/entities/local/content_local_entity.dart';
-import 'package:practae/shared/domain/entities/local/display_time_local_entity.dart';
-import 'package:practae/shared/domain/entities/local/learn_plan_local_entity.dart';
+import 'package:practae/shared/domain/entities/local/personalize_data_local_entity.dart';
 import 'package:practae/shared/domain/entities/local/practae_local_entity.dart';
-import 'package:practae/shared/domain/entities/local/roadmap_local_entity.dart';
-import 'package:practae/shared/domain/entities/local/schedule_config_local_entity.dart';
-import 'package:practae/shared/domain/entities/local/section_local_entity.dart';
-import 'package:practae/shared/domain/entities/local/section_roadmap_local_entity.dart';
-import 'package:practae/shared/domain/models/schedule_config.dart';
 import 'package:practae/shared/utils/app_colors.dart';
 
 class DatabaseViewerScreen extends StatefulWidget {
@@ -24,10 +19,7 @@ class DatabaseViewerScreen extends StatefulWidget {
 }
 
 class _DatabaseViewerScreenState extends State<DatabaseViewerScreen> {
-  final List<String> _boxNames = [
-    DatastoreDataString.practae.name,
-    DatastoreDataString.learnPlan.name,
-  ];
+  final List<String> _boxNames = [DatastoreDataString.practae.name, DatastoreDataString.agent.name];
 
   Map<String, List<MapEntry<dynamic, dynamic>>> _boxData = {};
   bool _isLoading = true;
@@ -55,18 +47,18 @@ class _DatabaseViewerScreenState extends State<DatabaseViewerScreen> {
       data[DatastoreDataString.practae.name] = [];
     }
 
-    // Load learnPlan box with correct type
+    // Load agent box with correct type
     try {
-      final learnPlanBoxName = DatastoreDataString.learnPlan.name;
-      Box<LearnPlanLocalEntity> learnPlanBox;
-      if (Hive.isBoxOpen(learnPlanBoxName)) {
-        learnPlanBox = Hive.box<LearnPlanLocalEntity>(learnPlanBoxName);
+      final agentBoxName = DatastoreDataString.agent.name;
+      Box<AgentLocalEntity> agentBox;
+      if (Hive.isBoxOpen(agentBoxName)) {
+        agentBox = Hive.box<AgentLocalEntity>(agentBoxName);
       } else {
-        learnPlanBox = await Hive.openBox<LearnPlanLocalEntity>(learnPlanBoxName);
+        agentBox = await Hive.openBox<AgentLocalEntity>(agentBoxName);
       }
-      data[learnPlanBoxName] = learnPlanBox.toMap().entries.toList();
+      data[agentBoxName] = agentBox.toMap().entries.toList();
     } catch (e) {
-      data[DatastoreDataString.learnPlan.name] = [];
+      data[DatastoreDataString.agent.name] = [];
     }
 
     setState(() {
@@ -80,8 +72,8 @@ class _DatabaseViewerScreenState extends State<DatabaseViewerScreen> {
       if (boxName == DatastoreDataString.practae.name) {
         final box = Hive.box<PractaeLocalEntity>(boxName);
         await box.delete(key);
-      } else if (boxName == DatastoreDataString.learnPlan.name) {
-        final box = Hive.box<LearnPlanLocalEntity>(boxName);
+      } else if (boxName == DatastoreDataString.agent.name) {
+        final box = Hive.box<AgentLocalEntity>(boxName);
         await box.delete(key);
       }
       _loadBoxData();
@@ -293,18 +285,15 @@ class _EntryTileState extends State<_EntryTile> {
     }
 
     // Handle specific entity types
-    if (value is LearnPlanLocalEntity) {
+    if (value is AgentLocalEntity) {
       return {
-        '_type': 'LearnPlanLocalEntity',
+        '_type': 'AgentLocalEntity',
         'id': value.id,
         'title': value.title,
-        'chats': _toJson(value.chats),
         'summary': _toJson(value.summary),
-        'displayTime': _toJson(value.displayTime),
-        'viewSummary': value.viewSummary,
-        'roadmap': _toJson(value.roadmap),
-        'streakCount': value.streakCount,
-        'completedRoadmapIds': value.completedRoadmapIds,
+        'preferredContent': value.preferredContent,
+        'personalization': _toJson(value.personalization),
+        'isRetired': value.isRetired,
       };
     }
 
@@ -312,15 +301,14 @@ class _EntryTileState extends State<_EntryTile> {
       return {
         '_type': 'PractaeLocalEntity',
         'id': value.id,
-        'planTitle': value.planTitle,
+        'agentTitle': value.agentTitle,
         'title': value.title,
         'toLearn': value.toLearn,
         'content': _toJson(value.content),
         'durationMinutes': value.durationMinutes,
         'date': value.date.toIso8601String(),
         'progressIndex': value.progressIndex,
-        'learnPlanId': value.learnPlanId,
-        'roadmapId': value.roadmapId,
+        'agentId': value.agentId,
       };
     }
 
@@ -341,45 +329,13 @@ class _EntryTileState extends State<_EntryTile> {
       };
     }
 
-    if (value is DisplayTimeLocalEntity) {
+    if (value is PersonalizeDataLocalEntity) {
       return {
-        '_type': 'DisplayTimeLocalEntity',
-        'startDateTime': value.startDateTime.toIso8601String(),
-        'schedule': _toJson(value.schedule),
-        'endDate': value.endDate?.toIso8601String(),
-      };
-    }
-
-    if (value is ScheduleConfigLocalEntity) {
-      final model = value.toModel();
-      return {
-        '_type': 'ScheduleConfigLocalEntity',
-        'type': model.type.name,
-        'selectedDays': model.selectedDays.map((d) => d.name).toList(),
-        'time': model.time != null
-            ? {'hour': model.time!.hour, 'minute': model.time!.minute}
-            : null,
-        'customRRule': model.customRRule,
-        'displayText': model.toDisplayText(),
-      };
-    }
-
-    if (value is SectionRoadmapLocalEntity) {
-      return {
-        '_type': 'SectionRoadmapLocalEntity',
-        'id': value.id,
-        'title': value.title,
-        'desc': value.desc,
-        'roadmaps': _toJson(value.roadmaps),
-      };
-    }
-
-    if (value is RoadmapLocalEntity) {
-      return {
-        '_type': 'RoadmapLocalEntity',
-        'id': value.id,
-        'title': value.title,
-        'desc': value.desc,
+        '_type': 'PersonalizeDataLocalEntity',
+        'question': value.question,
+        'options': value.options,
+        'selectedAnswers': value.selectedAnswers,
+        'isMultiSelect': value.isMultiSelect,
       };
     }
 
@@ -391,30 +347,6 @@ class _EntryTileState extends State<_EntryTile> {
         'sections': _toJson(value.sections),
         'articleTitle': value.articleTitle,
         'articleBody': value.articleBody,
-      };
-    }
-
-    if (value is SectionLocalEntity) {
-      return {
-        '_type': 'SectionLocalEntity',
-        'id': value.id,
-        'title': value.title,
-        'description': value.description,
-        'content': value.content,
-      };
-    }
-
-    if (value is ScheduleConfig) {
-      return {
-        '_type': 'ScheduleConfig',
-        'type': value.type.name,
-        'selectedDays': value.selectedDays.map((d) => d.name).toList(),
-        'time': value.time != null
-            ? {'hour': value.time!.hour, 'minute': value.time!.minute}
-            : null,
-        'customRRule': value.customRRule,
-        'rrule': value.toRRule(),
-        'displayText': value.toDisplayText(),
       };
     }
 

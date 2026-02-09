@@ -4,11 +4,11 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:practae/di.dart';
 import 'package:practae/enums/cubit_status.dart';
+import 'package:practae/features/agent/services/draft_agent_service.dart';
 import 'package:practae/features/chat/models/chat_message_model.dart';
-import 'package:practae/features/plan/services/draft_plan_service.dart';
 import 'package:practae/shared/ai/enums/ui_function_type.dart';
 import 'package:practae/shared/ai/models/ai_response.dart';
-import 'package:practae/shared/ai/services/plan_chat_service.dart';
+import 'package:practae/shared/ai/services/agent_chat_service.dart';
 import 'package:practae/shared/domain/models/personalize_data_model.dart';
 import 'package:practae/shared/utils/logg.dart';
 import 'package:uuid/uuid.dart';
@@ -20,7 +20,7 @@ const _log = AppLog('PlanChatCubit');
 class PlanChatCubit extends Cubit<PlanChatState> {
   PlanChatCubit(this._service) : super(const PlanChatState());
 
-  final PlanChatService _service;
+  final AgentChatService _service;
   StreamSubscription? _responseSubscription;
 
   Future<void> initialize() async {
@@ -83,18 +83,6 @@ class PlanChatCubit extends Cubit<PlanChatState> {
           _addMessage(message);
           break;
 
-        case UIFunctionType.showRoadmapPromptUI:
-          emit(state.copyWith(activeUIFunction: UIFunctionType.showRoadmapPromptUI));
-          final options = (args['options'] as List?)?.cast<String>() ?? [];
-          final message = ChatMessageModel(
-            id: uuid.v4(),
-            text: 'Do you need a structured roadmap?',
-            isUser: false,
-            options: options,
-          );
-          _addMessage(message);
-          break;
-
         case UIFunctionType.previewPlan:
           emit(state.copyWith(activeUIFunction: UIFunctionType.previewPlan));
           final options = (args['options'] as List?)?.cast<String>() ?? [];
@@ -127,15 +115,16 @@ class PlanChatCubit extends Cubit<PlanChatState> {
           _addMessage(message);
           break;
 
-        case UIFunctionType.showRoadmapUI:
-          emit(state.copyWith(activeUIFunction: UIFunctionType.showRoadmapUI));
-          final prompt =
-              args['prompt'] as String? ?? 'Here\'s your learning roadmap. You can edit it below.';
+        case UIFunctionType.previewAgent:
+          emit(state.copyWith(activeUIFunction: UIFunctionType.previewAgent));
+          final options = (args['options'] as List?)?.cast<String>() ?? [];
+          final msgText = args['message'] as String? ?? 'Here\'s your agent preview:';
           final message = ChatMessageModel(
             id: uuid.v4(),
-            text: prompt,
+            text: msgText,
             isUser: false,
-            showRoadmapPreview: true,
+            showPreview: true,
+            options: options,
           );
           _addMessage(message);
           break;
@@ -167,12 +156,20 @@ class PlanChatCubit extends Cubit<PlanChatState> {
           }
           break;
 
-        case 'edit_roadmap_section':
-          final index = args['sectionIndex'] as int?;
-          final title = args['sectionTitle'] as String?;
-          _log.debug('_handleFunctionCall', 'Section $index ($title) edited');
-          // Emit event to notify RoadmapScreen to refresh from draft
-          emit(state.copyWith(roadmapSectionEdited: index));
+        case 'create_agent':
+          // Emit creating state first to trigger loading screen
+          emit(state.copyWith(isCreatingPlan: true));
+
+          final agentId = args['agentId'] as String?;
+          if (agentId != null) {
+            emit(state.copyWith(createdPlanId: agentId, isCreatingPlan: false));
+            final message = ChatMessageModel(
+              id: uuid.v4(),
+              text: args['message'] as String? ?? 'Agent created successfully!',
+              isUser: false,
+            );
+            _addMessage(message);
+          }
           break;
 
         default:
@@ -217,7 +214,7 @@ class PlanChatCubit extends Cubit<PlanChatState> {
   /// Handle personalization completion from PersonalizationScreen
   void handlePersonalizationComplete(List<PersonalizeDataModel> answers) {
     // Update draft service directly
-    gi<DraftPlanService>().updatePersonalization(answers);
+    gi<DraftAgentService>().updatePersonalization(answers);
 
     // Format as message to AI so it continues the flow
     final summary = answers
@@ -281,7 +278,7 @@ class PlanChatCubit extends Cubit<PlanChatState> {
     ];
 
     // Update draft with defaults
-    gi<DraftPlanService>().updatePersonalization(defaults);
+    gi<DraftAgentService>().updatePersonalization(defaults);
 
     // Send summary to AI so it continues the flow
     sendMessage(
@@ -301,17 +298,17 @@ class PlanChatCubit extends Cubit<PlanChatState> {
     emit(state.copyWith(clearActiveUIFunction: true));
   }
 
-  /// Legacy method - plan is now created via CreatePlanFunction
-  @Deprecated('Plan creation is now handled by CreatePlanFunction')
+  /// Legacy method - agent is now created via CreateAgentFunction
+  @Deprecated('Agent creation is now handled by CreateAgentFunction')
   Future<void> createPlan() async {
-    final draft = gi<DraftPlanService>().draft;
+    final draft = gi<DraftAgentService>().draft;
     if (draft == null) {
-      _log.error('createPlan', 'No draft plan available');
+      _log.error('createPlan', 'No draft agent available');
       return;
     }
 
     emit(state.copyWith(createdPlanId: draft.id));
-    gi<DraftPlanService>().clear();
+    gi<DraftAgentService>().clear();
   }
 
   @override

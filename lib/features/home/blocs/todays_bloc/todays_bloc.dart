@@ -23,8 +23,8 @@ class TodaysBloc extends Cubit<TodaysState> {
   Future<void> loadTodaysSections() async {
     emit(state.copyWith(status: CubitStatus.loading));
 
-    // Ensure all plans have their upcoming practae (handles staleness)
-    await _generationService.ensureAllPlansHaveUpcomingPractae();
+    // Ensure all agents have their upcoming practae (handles staleness)
+    await _generationService.ensureAllAgentsHaveUpcomingPractae();
 
     final allPractae = _repo.getAll();
     final now = DateTime.now();

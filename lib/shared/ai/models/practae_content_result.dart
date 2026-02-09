@@ -4,14 +4,12 @@ import 'package:uuid/uuid.dart';
 
 /// Result model for AI-generated practae content
 class PractaeContentResult {
-  final String roadmapId;
   final String title;
   final String toLearn;
   final Duration duration;
   final ContentData content;
 
   const PractaeContentResult({
-    required this.roadmapId,
     required this.title,
     required this.toLearn,
     required this.duration,
@@ -46,7 +44,6 @@ class PractaeContentResult {
     }
 
     return PractaeContentResult(
-      roadmapId: data['roadmapId'] as String? ?? '',
       title: data['title'] as String? ?? '',
       toLearn: data['toLearn'] as String? ?? '',
       duration: Duration(minutes: (data['durationMinutes'] as int?) ?? 15),

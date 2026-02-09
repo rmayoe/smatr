@@ -18,26 +18,25 @@ class PractaeLocalEntityAdapter extends TypeAdapter<PractaeLocalEntity> {
     };
     return PractaeLocalEntity(
       id: fields[0] as String,
-      planTitle: fields[1] as String,
+      agentTitle: fields[1] as String,
       title: fields[2] as String,
       toLearn: fields[3] as String,
       content: fields[4] as ContentLocalEntity,
       durationMinutes: fields[5] as int,
       date: fields[6] as DateTime,
       progressIndex: fields[7] as int,
-      learnPlanId: fields[8] as String?,
-      roadmapId: fields[9] as String?,
+      agentId: fields[8] as String?,
     );
   }
 
   @override
   void write(BinaryWriter writer, PractaeLocalEntity obj) {
     writer
-      ..writeByte(10)
+      ..writeByte(9)
       ..writeByte(0)
       ..write(obj.id)
       ..writeByte(1)
-      ..write(obj.planTitle)
+      ..write(obj.agentTitle)
       ..writeByte(2)
       ..write(obj.title)
       ..writeByte(3)
@@ -51,9 +50,7 @@ class PractaeLocalEntityAdapter extends TypeAdapter<PractaeLocalEntity> {
       ..writeByte(7)
       ..write(obj.progressIndex)
       ..writeByte(8)
-      ..write(obj.learnPlanId)
-      ..writeByte(9)
-      ..write(obj.roadmapId);
+      ..write(obj.agentId);
   }
 
   @override

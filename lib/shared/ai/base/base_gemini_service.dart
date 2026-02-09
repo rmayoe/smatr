@@ -30,6 +30,8 @@ abstract class BaseGeminiService {
     String? systemPromptText,
     bool onlyFunctionCalls = false,
     String modelName = 'models/gemini-2.5-flash',
+    bool enableImageOutput = false,
+    bool useGoogleSearch = false,
   }) async {
     _log.debug(
       'initialize',
@@ -47,17 +49,31 @@ abstract class BaseGeminiService {
       promptText = null;
     }
 
+    // Build tools list
+    final List<Tool> tools = [];
+
+    // Add function declarations if present
+    if (functionDeclarations.isNotEmpty) {
+      tools.add(Tool.functionDeclarations(
+        functionDeclarations.map((e) => e.toDeclaration()).toList(),
+      ));
+    }
+
+    // Add Google Search tool for grounding
+    if (useGoogleSearch) {
+      tools.add(Tool.googleSearch());
+    }
+
     _model = ai.generativeModel(
       model: modelName,
-      tools: functionDeclarations.isEmpty
-          ? null
-          : [
-              Tool.functionDeclarations(
-                functionDeclarations.map((e) => e.toDeclaration()).toList(),
-              ),
-            ],
+      tools: tools.isEmpty ? null : tools,
       systemInstruction: promptText != null ? Content.text(promptText) : null,
-      generationConfig: GenerationConfig(temperature: 0.55),
+      generationConfig: GenerationConfig(
+        temperature: 0.55,
+        responseModalities: enableImageOutput
+            ? [ResponseModalities.text, ResponseModalities.image]
+            : null,
+      ),
       toolConfig: onlyFunctionCalls
           ? ToolConfig(
               functionCallingConfig: FunctionCallingConfig.any(

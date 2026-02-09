@@ -11,6 +11,7 @@ const Color black03 = Color(0x4B000000);
 const Color black02 = Color(0x33000000);
 const Color black015 = Color(0x25000000);
 const Color black01 = Color(0x1A000000);
+const Color black007 = Color(0x12000000);
 
 const Color transparent = Color(0x00000000);
 
@@ -22,7 +23,6 @@ abstract class AppColors {
   static const Color appRed = Color(0xFFC64547);
   static const Color appOrange = Color(0xFFE9624A);
   static const Color buttonDark = Color(0xFF302F2F);
-  static const Color border = Color(0xFF010101);
 
   static const Color text = Color(0xFF16161A);
   static const Color text01 = Color(0xFF797A80);
@@ -37,7 +37,6 @@ abstract class AppColors {
   static const Color coral2 = Color(0xFFC64547);
   static const Color coral3 = Color(0xFF894E42);
   static const Color coral4 = Color(0xFFA55A58);
-  static const Color purple = Color(0xFF743C59);
   static const Color dark = Color(0xFF262626);
   static const Color borderGray = Color(0xFF4C4C4C);
   static const Color boxGray = Color(0xFFC4BCBC);
@@ -112,4 +111,10 @@ abstract class AppColors {
 
   // New colors
   static const Color cardBorder = Color(0xFFE6E6E6);
+  static const Color text200 = Color(0xFF4A4A4A);
+  static const Color text100 = Color(0xFF050505);
+  static const Color textLight = Color(0xFFA09BAC);
+  static const Color divider = Color(0xFFF0F0F0);
+  static const Color purple = Color(0xFF903C8D);
+  static const Color border = Color(0xFFE6E6E6);
 }

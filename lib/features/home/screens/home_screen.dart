@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:practae/features/home/blocs/todays_bloc/todays_bloc.dart';
-import 'package:practae/features/home/sections/plan_section.dart';
+import 'package:practae/features/home/sections/agent_section.dart';
 import 'package:practae/features/home/sections/today_section.dart';
 import 'package:practae/routing/routes/route.dart';
 import 'package:practae/shared/utils/app_colors.dart';
@@ -43,7 +43,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           ),
                           const SizedBox(width: 10),
                           _TabChip(
-                            label: 'Plan',
+                            label: 'Agents',
                             isSelected: _selectedTabIndex == 1,
                             onTap: () => setState(() => _selectedTabIndex = 1),
                           ),
@@ -53,7 +53,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
 
                   // Tab Content
-                  if (_selectedTabIndex == 0) const TodaySection() else const PlanSection(),
+                  if (_selectedTabIndex == 0) const TodaySection() else const AgentSection(),
 
                   const SliverToBoxAdapter(child: SizedBox(height: 100)),
                 ],
