@@ -103,7 +103,9 @@ class PostLocalEntity {
       isLikedByUser: model.isLikedByUser,
       commentCount: model.commentCount,
       isBookmarkedByUser: model.isBookmarkedByUser,
-      discoverMoreQuestions: model.discoverMoreQuestions.isEmpty ? null : model.discoverMoreQuestions,
+      discoverMoreQuestions: model.discoverMoreQuestions.isEmpty
+          ? null
+          : model.discoverMoreQuestions,
     );
   }
 

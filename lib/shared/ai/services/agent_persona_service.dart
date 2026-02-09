@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:typed_data';
 
 import 'package:firebase_ai/firebase_ai.dart';
 import 'package:flutter/services.dart';
@@ -30,7 +29,8 @@ class AgentPersonaService extends BaseGeminiService {
   Future<AgentPersonaResult> generatePersona(String topic) async {
     clearHistory();
 
-    final prompt = '''
+    final prompt =
+        '''
 Generate a persona for an AI agent about: $topic
 
 Provide:
@@ -76,13 +76,15 @@ Then generate a matching profile image.
         // Only complete when we have the image (text + image generation)
         if (imageData != null && !completer.isCompleted) {
           final parsed = _parseTextResponse(accumulatedText ?? '');
-          completer.complete(AgentPersonaResult(
-            username: parsed.username,
-            personaDescription: parsed.personaDescription,
-            profileImageData: imageData,
-            profileImageMimeType: imageMimeType,
-            fallbackImageUrl: parsed.fallbackImageUrl,
-          ));
+          completer.complete(
+            AgentPersonaResult(
+              username: parsed.username,
+              personaDescription: parsed.personaDescription,
+              profileImageData: imageData,
+              profileImageMimeType: imageMimeType,
+              fallbackImageUrl: parsed.fallbackImageUrl,
+            ),
+          );
           subscription.cancel();
         }
       },
@@ -97,13 +99,15 @@ Then generate a matching profile image.
         // If stream ends without image, complete with text only
         if (!completer.isCompleted) {
           final parsed = _parseTextResponse(accumulatedText ?? '');
-          completer.complete(AgentPersonaResult(
-            username: parsed.username,
-            personaDescription: parsed.personaDescription,
-            profileImageData: imageData,
-            profileImageMimeType: imageMimeType,
-            fallbackImageUrl: parsed.fallbackImageUrl,
-          ));
+          completer.complete(
+            AgentPersonaResult(
+              username: parsed.username,
+              personaDescription: parsed.personaDescription,
+              profileImageData: imageData,
+              profileImageMimeType: imageMimeType,
+              fallbackImageUrl: parsed.fallbackImageUrl,
+            ),
+          );
         }
       },
     );
@@ -129,7 +133,8 @@ Then generate a matching profile image.
   Future<Uint8List?> regenerateProfileImage(String topic, String personaDescription) async {
     clearHistory();
 
-    final prompt = '''
+    final prompt =
+        '''
 Generate a profile picture for an AI agent:
 Topic: $topic
 Persona: $personaDescription
@@ -179,12 +184,19 @@ Generate a professional, appealing profile image that represents this agent.
     String? fallbackUrl;
 
     // Parse USERNAME: and PERSONA: from response
-    final usernameMatch =
-        RegExp(r'USERNAME:\s*(.+?)(?:\n|PERSONA:|$)', caseSensitive: false).firstMatch(text);
-    final personaMatch =
-        RegExp(r'PERSONA:\s*(.+?)(?:\n\n|UNSPLASH_URL:|$)', caseSensitive: false, dotAll: true).firstMatch(text);
-    final unsplashMatch =
-        RegExp(r'UNSPLASH_URL:\s*(https://images\.unsplash\.com/[^\s\n]+)', caseSensitive: false).firstMatch(text);
+    final usernameMatch = RegExp(
+      r'USERNAME:\s*(.+?)(?:\n|PERSONA:|$)',
+      caseSensitive: false,
+    ).firstMatch(text);
+    final personaMatch = RegExp(
+      r'PERSONA:\s*(.+?)(?:\n\n|UNSPLASH_URL:|$)',
+      caseSensitive: false,
+      dotAll: true,
+    ).firstMatch(text);
+    final unsplashMatch = RegExp(
+      r'UNSPLASH_URL:\s*(https://images\.unsplash\.com/[^\s\n]+)',
+      caseSensitive: false,
+    ).firstMatch(text);
 
     if (usernameMatch != null) {
       username = usernameMatch.group(1)?.trim() ?? '';

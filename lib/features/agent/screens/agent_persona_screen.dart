@@ -40,11 +40,11 @@ class _AgentPersonaScreenState extends State<AgentPersonaScreen> {
 
   Future<void> _createAgent() async {
     final cubit = context.read<AgentCreationCubit>();
-    
+
     // Apply any pending text changes
     cubit.updatePersonaUsername(_usernameController.text);
     cubit.updatePersonaDescription(_descriptionController.text);
-    
+
     final agent = await cubit.createAgent();
 
     if (agent != null && mounted) {
@@ -79,10 +79,7 @@ class _AgentPersonaScreenState extends State<AgentPersonaScreen> {
           body: SafeArea(
             child: Column(
               children: [
-                AgentCreationHeader(
-                  progress: 1.0,
-                  onClose: () => Navigator.of(context).maybePop(),
-                ),
+                AgentCreationHeader(progress: 1.0, onClose: () => Navigator.of(context).maybePop()),
                 Expanded(
                   child: SingleChildScrollView(
                     padding: const EdgeInsets.symmetric(horizontal: 27),
@@ -92,9 +89,7 @@ class _AgentPersonaScreenState extends State<AgentPersonaScreen> {
                         const SizedBox(height: 20),
                         SvgPicture.asset(AppImages.squid),
                         const SizedBox(height: 16),
-                        const AgentCreationQuestionBox(
-                          text: 'Meet your new agent!',
-                        ),
+                        const AgentCreationQuestionBox(text: 'Meet your new agent!'),
                         const SizedBox(height: 32),
                         // Profile image section
                         _buildProfileImageSection(state),
@@ -168,16 +163,9 @@ class _AgentPersonaScreenState extends State<AgentPersonaScreen> {
                 child: state.isRegeneratingImage
                     ? const Padding(
                         padding: EdgeInsets.all(6),
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: white,
-                        ),
+                        child: CircularProgressIndicator(strokeWidth: 2, color: white),
                       )
-                    : const Icon(
-                        Icons.refresh,
-                        size: 16,
-                        color: white,
-                      ),
+                    : const Icon(Icons.refresh, size: 16, color: white),
               ),
             ),
           ],
@@ -191,13 +179,8 @@ class _AgentPersonaScreenState extends State<AgentPersonaScreen> {
       return Container(
         width: 100,
         height: 100,
-        decoration: BoxDecoration(
-          color: Colors.grey.shade200,
-          shape: BoxShape.circle,
-        ),
-        child: const Center(
-          child: CircularProgressIndicator(color: AppColors.purple),
-        ),
+        decoration: BoxDecoration(color: Colors.grey.shade200, shape: BoxShape.circle),
+        child: const Center(child: CircularProgressIndicator(color: AppColors.purple)),
       );
     }
 
@@ -208,10 +191,7 @@ class _AgentPersonaScreenState extends State<AgentPersonaScreen> {
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           border: Border.all(color: AppColors.border, width: 2),
-          image: DecorationImage(
-            image: MemoryImage(state.profileImageData!),
-            fit: BoxFit.cover,
-          ),
+          image: DecorationImage(image: MemoryImage(state.profileImageData!), fit: BoxFit.cover),
         ),
       );
     }
@@ -253,10 +233,7 @@ class _AgentPersonaScreenState extends State<AgentPersonaScreen> {
         child: TextField(
           controller: _usernameController,
           textAlign: TextAlign.center,
-          style: AppFonts.titleMedium(
-            color: AppColors.text03,
-            fontWeight: medium,
-          ),
+          style: AppFonts.titleMedium(color: AppColors.text03, fontWeight: medium),
           decoration: InputDecoration(
             isDense: true,
             contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),

@@ -14,10 +14,8 @@ class AgentCreationFlow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => AgentCreationCubit(
-        AgentCreationService(),
-        AgentPersonaService(),
-      )..initialize(),
+      create: (_) =>
+          AgentCreationCubit(AgentCreationService(), AgentPersonaService())..initialize(),
       child: const _AgentCreationFlowContent(),
     );
   }

@@ -140,11 +140,7 @@ class _AgentAvatar extends StatelessWidget {
   final String? profileImagePath;
   final String? profileImageUrl;
 
-  const _AgentAvatar({
-    required this.agentName,
-    this.profileImagePath,
-    this.profileImageUrl,
-  });
+  const _AgentAvatar({required this.agentName, this.profileImagePath, this.profileImageUrl});
 
   @override
   Widget build(BuildContext context) {

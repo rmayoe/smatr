@@ -11,8 +11,8 @@ import 'package:practae/features/chat/screens/chat_screen.dart';
 import 'package:practae/features/debug/screens/database_viewer_screen.dart';
 import 'package:practae/features/demo/demo_thread.dart';
 import 'package:practae/features/home/blocs/post_interaction_cubit/post_interaction_cubit.dart';
-import 'package:practae/features/home/screens/new_home_screen.dart';
 import 'package:practae/features/home/screens/discover_article_screen.dart';
+import 'package:practae/features/home/screens/new_home_screen.dart';
 import 'package:practae/features/home/screens/thread_screen.dart';
 import 'package:practae/features/onboarding/screens/onboarding_screen.dart';
 import 'package:practae/features/practae/screens/practae_content_screen.dart';
@@ -24,6 +24,7 @@ part 'agent_detail_route.dart';
 part 'chat_route.dart';
 part 'database_viewer_route.dart';
 part 'demo_route.dart';
+part 'discover_article_route.dart';
 part 'home_route.dart';
 part 'onboarding_route.dart';
 part 'plan_detail_route.dart';
@@ -31,7 +32,6 @@ part 'practae_content_route.dart';
 part 'sign_in_route.dart';
 part 'sign_up_route.dart';
 part 'thread_route.dart';
-part 'discover_article_route.dart';
 
 /// Base class for all app routes
 abstract class AppRoute {

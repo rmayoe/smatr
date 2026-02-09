@@ -127,11 +127,7 @@ class AgentCard extends StatelessWidget {
 
 /// Private widget for agent profile image with fallback logic
 class _AgentProfileImage extends StatelessWidget {
-  const _AgentProfileImage({
-    required this.agentName,
-    this.imagePath,
-    this.fallbackUrl,
-  });
+  const _AgentProfileImage({required this.agentName, this.imagePath, this.fallbackUrl});
 
   final String agentName;
   final String? imagePath;

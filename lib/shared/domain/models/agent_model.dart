@@ -13,7 +13,7 @@ class AgentModel with EquatableMixin {
   final List<PersonalizeDataModel>? personalization;
   final bool isRetired;
   final String? profileImagePath; // File path to AI-generated profile image
-  final String? profileImageUrl;  // Fallback Unsplash URL
+  final String? profileImageUrl; // Fallback Unsplash URL
 
   const AgentModel({
     required this.id,

@@ -32,9 +32,7 @@ class SearchPostService extends BaseGeminiService implements ISearchPostService 
 
   @override
   Future<void> init() async {
-    final systemPrompt = await rootBundle.loadString(
-      'assets/prompts/search_post_system.txt',
-    );
+    final systemPrompt = await rootBundle.loadString('assets/prompts/search_post_system.txt');
 
     await initialize(
       systemPromptText: systemPrompt,
@@ -59,7 +57,10 @@ class SearchPostService extends BaseGeminiService implements ISearchPostService 
       personalization: personalization,
     );
 
-    _log.debug('generateGroundedPost', 'Generating grounded post for: ${preferredContent.take(3).join(", ")}');
+    _log.debug(
+      'generateGroundedPost',
+      'Generating grounded post for: ${preferredContent.take(3).join(", ")}',
+    );
 
     final completer = Completer<SearchPostResult>();
 
@@ -88,10 +89,8 @@ class SearchPostService extends BaseGeminiService implements ISearchPostService 
             gm?['groundingChunks'] as List<dynamic>?,
           );
 
-          final searchQueries = (gm?['webSearchQueries'] as List<dynamic>?)
-                  ?.map((q) => q.toString())
-                  .toList() ??
-              [];
+          final searchQueries =
+              (gm?['webSearchQueries'] as List<dynamic>?)?.map((q) => q.toString()).toList() ?? [];
 
           final searchEntryPoint = gm?['searchEntryPoint'] as Map<String, dynamic>?;
           final searchSuggestionHtml = searchEntryPoint?['renderedContent'] as String?;

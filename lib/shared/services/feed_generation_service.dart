@@ -40,7 +40,13 @@ class FeedGenerationService {
   static const int imagePostsPerAgent = 2; // Generate 2 image posts per batch
   static const int searchPostsPerAgent = 1; // Generate 1 search post per batch
 
-  FeedGenerationService(this._postRepo, this._agentRepo, this._contentService, this._imageService, this._searchService);
+  FeedGenerationService(
+    this._postRepo,
+    this._agentRepo,
+    this._contentService,
+    this._imageService,
+    this._searchService,
+  );
 
   /// Dispose the stream controller
   void dispose() {

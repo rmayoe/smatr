@@ -22,6 +22,5 @@ class SearchPostResult {
   bool get hasSearchResults => searchResults.isNotEmpty;
 
   /// Get primary search result (most relevant)
-  SearchResult? get primaryResult =>
-      searchResults.isNotEmpty ? searchResults.first : null;
+  SearchResult? get primaryResult => searchResults.isNotEmpty ? searchResults.first : null;
 }

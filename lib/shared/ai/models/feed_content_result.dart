@@ -51,18 +51,17 @@ class FeedContentResult {
         if (postIndex < rawDiscoverMore.length) {
           final rawQuestions = rawDiscoverMore[postIndex] as List<dynamic>? ?? [];
           discoverQuestions.addAll(
-            rawQuestions
-                .map((q) => q.toString().trim())
-                .where((q) => q.isNotEmpty)
-                .take(5),
+            rawQuestions.map((q) => q.toString().trim()).where((q) => q.isNotEmpty).take(5),
           );
         }
 
-        results.add(FeedContentResult(
-          contents: contents,
-          score: score,
-          discoverMoreQuestions: discoverQuestions,
-        ));
+        results.add(
+          FeedContentResult(
+            contents: contents,
+            score: score,
+            discoverMoreQuestions: discoverQuestions,
+          ),
+        );
       }
     }
 

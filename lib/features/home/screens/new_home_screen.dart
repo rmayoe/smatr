@@ -26,13 +26,9 @@ class _NewHomeScreenState extends State<NewHomeScreen> {
   Widget build(BuildContext context) {
     return MultiBlocProvider(
       providers: [
+        BlocProvider(create: (context) => FeedsBloc(postRepository: gi<PostRepository>())),
         BlocProvider(
-          create: (context) => FeedsBloc(postRepository: gi<PostRepository>()),
-        ),
-        BlocProvider(
-          create: (context) => PostInteractionCubit(
-            repository: gi<PostInteractionRepository>(),
-          ),
+          create: (context) => PostInteractionCubit(repository: gi<PostInteractionRepository>()),
         ),
       ],
       child: AdaptiveScaffold(

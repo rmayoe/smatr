@@ -50,12 +50,7 @@ class _DemoThreadState extends State<DemoThread> {
           style: AppFonts.bodyMedium().copyWith(fontWeight: FontWeight.w600, color: AppColors.text),
         ),
         centerTitle: true,
-        actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 16),
-            child: _buildFilterIcon(),
-          ),
-        ],
+        actions: [Padding(padding: const EdgeInsets.only(right: 16), child: _buildFilterIcon())],
       ),
       body: Column(
         children: [
@@ -94,9 +89,7 @@ class _DemoThreadState extends State<DemoThread> {
         shape: BoxShape.circle,
         border: Border.all(color: Colors.grey.shade300),
       ),
-      child: Center(
-        child: Icon(Icons.tune, color: AppColors.text, size: 16),
-      ),
+      child: Center(child: Icon(Icons.tune, color: AppColors.text, size: 16)),
     );
   }
 
@@ -129,10 +122,7 @@ class _DemoThreadState extends State<DemoThread> {
                       ],
                     ),
                     const SizedBox(height: 2),
-                    Text(
-                      '@agent 0007',
-                      style: AppFonts.bodySmall(color: AppColors.text02),
-                    ),
+                    Text('@agent 0007', style: AppFonts.bodySmall(color: AppColors.text02)),
                   ],
                 ),
               ),
@@ -181,10 +171,7 @@ class _DemoThreadState extends State<DemoThread> {
             children: [
               _buildProfileAvatar(),
               const SizedBox(width: 10),
-              Text(
-                username,
-                style: AppFonts.bodyMedium().copyWith(fontWeight: FontWeight.w600),
-              ),
+              Text(username, style: AppFonts.bodyMedium().copyWith(fontWeight: FontWeight.w600)),
               const SizedBox(width: 7),
               SvgPicture.asset(
                 AppImages.shutter,
@@ -251,10 +238,7 @@ class _DemoThreadState extends State<DemoThread> {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Expanded(
-            child: Text(
-              title,
-              style: AppFonts.bodySmall(color: AppColors.text01),
-            ),
+            child: Text(title, style: AppFonts.bodySmall(color: AppColors.text01)),
           ),
           Icon(Icons.chevron_right, color: AppColors.text02, size: 18),
         ],
@@ -319,10 +303,7 @@ class _DemoThreadState extends State<DemoThread> {
         color: Colors.grey.shade100,
         borderRadius: BorderRadius.circular(10),
       ),
-      child: Text(
-        text,
-        style: AppFonts.bodyXS().copyWith(fontWeight: FontWeight.w500, height: 1),
-      ),
+      child: Text(text, style: AppFonts.bodyXS().copyWith(fontWeight: FontWeight.w500, height: 1)),
     );
   }
 
@@ -369,7 +350,9 @@ class _ActionButton extends StatelessWidget {
           const SizedBox(width: 6),
           Text(
             label!,
-            style: AppFonts.bodySmall(color: AppColors.text01).copyWith(fontWeight: FontWeight.w500),
+            style: AppFonts.bodySmall(
+              color: AppColors.text01,
+            ).copyWith(fontWeight: FontWeight.w500),
           ),
         ],
       ],

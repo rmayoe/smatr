@@ -29,16 +29,10 @@ class DiscoverArticleScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => DiscoverArticleCubit(service: gi<DiscoverArticleService>())
-        ..generateArticle(
-          question: question,
-          postTitle: postTitle,
-          postContext: postContext,
-        ),
-      child: _DiscoverArticleScaffold(
-        question: question,
-        agentName: agentName,
-      ),
+      create: (_) =>
+          DiscoverArticleCubit(service: gi<DiscoverArticleService>())
+            ..generateArticle(question: question, postTitle: postTitle, postContext: postContext),
+      child: _DiscoverArticleScaffold(question: question, agentName: agentName),
     );
   }
 }
@@ -48,10 +42,7 @@ class _DiscoverArticleScaffold extends StatelessWidget {
   final String question;
   final String agentName;
 
-  const _DiscoverArticleScaffold({
-    required this.question,
-    required this.agentName,
-  });
+  const _DiscoverArticleScaffold({required this.question, required this.agentName});
 
   @override
   Widget build(BuildContext context) {
@@ -60,10 +51,7 @@ class _DiscoverArticleScaffold extends StatelessWidget {
       body: SafeArea(
         child: Column(
           children: [
-            _DiscoverArticleHeader(
-              question: question,
-              agentName: agentName,
-            ),
+            _DiscoverArticleHeader(question: question, agentName: agentName),
             const Expanded(child: _DiscoverArticleBody()),
           ],
         ),
@@ -77,10 +65,7 @@ class _DiscoverArticleHeader extends StatelessWidget {
   final String question;
   final String agentName;
 
-  const _DiscoverArticleHeader({
-    required this.question,
-    required this.agentName,
-  });
+  const _DiscoverArticleHeader({required this.question, required this.agentName});
 
   @override
   Widget build(BuildContext context) {
@@ -89,9 +74,7 @@ class _DiscoverArticleHeader extends StatelessWidget {
         return Container(
           decoration: BoxDecoration(
             color: AppColors.white,
-            border: Border(
-              bottom: BorderSide(color: AppColors.lightGrey2, width: 1),
-            ),
+            border: Border(bottom: BorderSide(color: AppColors.lightGrey2, width: 1)),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -124,10 +107,7 @@ class _DiscoverArticleHeader extends StatelessWidget {
                     if (state.isTyping)
                       GestureDetector(
                         onTap: () => context.read<DiscoverArticleCubit>().onTypingComplete(),
-                        child: Text(
-                          'Skip',
-                          style: AppFonts.bodySmall(color: AppColors.coral),
-                        ),
+                        child: Text('Skip', style: AppFonts.bodySmall(color: AppColors.coral)),
                       )
                     else
                       SvgPicture.asset(
@@ -184,15 +164,13 @@ class _DiscoverArticleBody extends StatelessWidget {
     return BlocBuilder<DiscoverArticleCubit, DiscoverArticleState>(
       builder: (context, state) {
         return switch (state.status) {
-          DiscoverArticleStatus.initial || DiscoverArticleStatus.loading => _LoadingView(
-              question: state.question,
-            ),
+          DiscoverArticleStatus.initial ||
+          DiscoverArticleStatus.loading => _LoadingView(question: state.question),
           DiscoverArticleStatus.error => _ErrorView(
-              message: state.errorMessage ?? 'Failed to generate article',
-            ),
-          DiscoverArticleStatus.loaded || DiscoverArticleStatus.complete => _ArticleContentView(
-              state: state,
-            ),
+            message: state.errorMessage ?? 'Failed to generate article',
+          ),
+          DiscoverArticleStatus.loaded ||
+          DiscoverArticleStatus.complete => _ArticleContentView(state: state),
         };
       },
     );
@@ -215,10 +193,7 @@ class _LoadingView extends StatelessWidget {
           children: [
             const CircularProgressIndicator(color: AppColors.coral),
             const SizedBox(height: 24),
-            Text(
-              'Exploring...',
-              style: AppFonts.titleMedium(color: AppColors.darkGray6),
-            ),
+            Text('Exploring...', style: AppFonts.titleMedium(color: AppColors.darkGray6)),
             const SizedBox(height: 12),
             Text(
               question,
@@ -309,11 +284,7 @@ class _ArticleBody extends StatelessWidget {
   final bool isTyping;
   final GlobalKey<TypewriterTextState>? typewriterKey;
 
-  const _ArticleBody({
-    required this.body,
-    required this.isTyping,
-    this.typewriterKey,
-  });
+  const _ArticleBody({required this.body, required this.isTyping, this.typewriterKey});
 
   @override
   Widget build(BuildContext context) {
@@ -322,7 +293,10 @@ class _ArticleBody extends StatelessWidget {
       return TypewriterText(
         key: typewriterKey,
         text: body,
-        style: AppFonts.bodyLarge(color: AppColors.darkGray7, fontWeight: regular).copyWith(height: 1.7),
+        style: AppFonts.bodyLarge(
+          color: AppColors.darkGray7,
+          fontWeight: regular,
+        ).copyWith(height: 1.7),
         onComplete: () => context.read<DiscoverArticleCubit>().onTypingComplete(),
       );
     }
@@ -333,13 +307,23 @@ class _ArticleBody extends StatelessWidget {
       selectable: true,
       config: MarkdownConfig(
         configs: [
-          H1Config(style: AppFonts.titleLarge(color: AppColors.darkGray6, fontWeight: bold)),
-          H2Config(
-            style: AppFonts.titleMedium(color: AppColors.darkGray6, fontWeight: bold).copyWith(fontSize: 20),
+          H1Config(
+            style: AppFonts.titleLarge(color: AppColors.darkGray6, fontWeight: bold),
           ),
-          H3Config(style: AppFonts.titleMedium(color: AppColors.darkGray6, fontWeight: semiBold)),
+          H2Config(
+            style: AppFonts.titleMedium(
+              color: AppColors.darkGray6,
+              fontWeight: bold,
+            ).copyWith(fontSize: 20),
+          ),
+          H3Config(
+            style: AppFonts.titleMedium(color: AppColors.darkGray6, fontWeight: semiBold),
+          ),
           PConfig(
-            textStyle: AppFonts.bodyLarge(color: AppColors.darkGray7, fontWeight: regular).copyWith(height: 1.7),
+            textStyle: AppFonts.bodyLarge(
+              color: AppColors.darkGray7,
+              fontWeight: regular,
+            ).copyWith(height: 1.7),
           ),
           BlockquoteConfig(textColor: AppColors.darkGray7, sideColor: AppColors.coral),
           HrConfig(color: AppColors.gray100, height: 1),
@@ -366,10 +350,7 @@ class _ArticleEndIndicator extends StatelessWidget {
               color: AppColors.coral.withValues(alpha: 0.5),
             ),
             const SizedBox(height: 8),
-            Text(
-              'End of article',
-              style: AppFonts.bodySmall(color: AppColors.darkGray7),
-            ),
+            Text('End of article', style: AppFonts.bodySmall(color: AppColors.darkGray7)),
           ],
         ),
       ),

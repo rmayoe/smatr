@@ -35,7 +35,8 @@ class GenerateFeedContentFunction extends BaseFunctionCall {
           items: Schema.array(
             description: '0-5 short questions to spark curiosity about this post topic',
             items: Schema.string(
-              description: 'A short curiosity question (max 50 chars, e.g., "Why do startups fail?")',
+              description:
+                  'A short curiosity question (max 50 chars, e.g., "Why do startups fail?")',
             ),
           ),
         ),

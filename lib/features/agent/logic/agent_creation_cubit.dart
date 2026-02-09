@@ -115,7 +115,9 @@ class AgentCreationState extends Equatable {
       personaUsername: personaUsername ?? this.personaUsername,
       personaDescription: personaDescription ?? this.personaDescription,
       profileImageData: clearProfileImage ? null : (profileImageData ?? this.profileImageData),
-      profileImageMimeType: clearProfileImage ? null : (profileImageMimeType ?? this.profileImageMimeType),
+      profileImageMimeType: clearProfileImage
+          ? null
+          : (profileImageMimeType ?? this.profileImageMimeType),
       profileImageUrl: profileImageUrl ?? this.profileImageUrl,
       isPersonaLoading: isPersonaLoading ?? this.isPersonaLoading,
       isPersonaReady: isPersonaReady ?? this.isPersonaReady,
@@ -267,49 +269,55 @@ class AgentCreationCubit extends Cubit<AgentCreationState> {
   Future<void> _triggerPersonaGeneration() async {
     try {
       final result = await _personaService.generatePersona(state.topic);
-      
+
       if (isClosed) return;
-      
-      emit(state.copyWith(
-        personaUsername: result.username,
-        personaDescription: result.personaDescription,
-        profileImageData: result.profileImageData,
-        profileImageMimeType: result.profileImageMimeType,
-        profileImageUrl: result.fallbackImageUrl,
-        isPersonaLoading: false,
-        isPersonaReady: true,
-      ));
+
+      emit(
+        state.copyWith(
+          personaUsername: result.username,
+          personaDescription: result.personaDescription,
+          profileImageData: result.profileImageData,
+          profileImageMimeType: result.profileImageMimeType,
+          profileImageUrl: result.fallbackImageUrl,
+          isPersonaLoading: false,
+          isPersonaReady: true,
+        ),
+      );
     } catch (e) {
       if (isClosed) return;
-      
+
       // On error, fall back to agent name and empty description
-      emit(state.copyWith(
-        personaUsername: state.agentName,
-        personaDescription: 'Your AI assistant for ${state.topic}',
-        isPersonaLoading: false,
-        isPersonaReady: true,
-      ));
+      emit(
+        state.copyWith(
+          personaUsername: state.agentName,
+          personaDescription: 'Your AI assistant for ${state.topic}',
+          isPersonaLoading: false,
+          isPersonaReady: true,
+        ),
+      );
     }
   }
 
   /// Regenerate just the profile image
   Future<void> regenerateProfileImage() async {
     emit(state.copyWith(isRegeneratingImage: true));
-    
+
     try {
       final result = await _personaService.regenerateProfileImage(
         state.topic,
         state.personaDescription,
       );
-      
+
       if (isClosed) return;
-      
+
       if (result != null) {
-        emit(state.copyWith(
-          profileImageData: result,
-          profileImageMimeType: 'image/png',
-          isRegeneratingImage: false,
-        ));
+        emit(
+          state.copyWith(
+            profileImageData: result,
+            profileImageMimeType: 'image/png',
+            isRegeneratingImage: false,
+          ),
+        );
       } else {
         emit(state.copyWith(isRegeneratingImage: false));
       }
@@ -368,8 +376,8 @@ class AgentCreationCubit extends Cubit<AgentCreationState> {
       final agentId = const Uuid().v4();
 
       // Use persona username if available, otherwise fall back to agentName
-      final displayName = state.personaUsername.isNotEmpty 
-          ? state.personaUsername 
+      final displayName = state.personaUsername.isNotEmpty
+          ? state.personaUsername
           : state.agentName;
 
       // Save profile image to file if available
@@ -384,8 +392,8 @@ class AgentCreationCubit extends Cubit<AgentCreationState> {
         title: state.agentTitle,
         agentName: displayName,
         summary: AISummaryModel(
-          summary: state.personaDescription.isNotEmpty 
-              ? state.personaDescription 
+          summary: state.personaDescription.isNotEmpty
+              ? state.personaDescription
               : 'An AI agent that helps with ${state.topic}',
           important: 'Created based on your preferences: ${getAllPreferences().join(", ")}',
         ),

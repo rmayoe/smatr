@@ -26,9 +26,11 @@ class GeminiResponse {
         groundingMetadata = {
           'webSearchQueries': gm.webSearchQueries,
           'groundingChunks': gm.groundingChunks
-              ?.map((c) => {
-                    'web': {'uri': c.web?.uri, 'title': c.web?.title},
-                  })
+              ?.map(
+                (c) => {
+                  'web': {'uri': c.web?.uri, 'title': c.web?.title},
+                },
+              )
               .toList(),
           'searchEntryPoint': gm.searchEntryPoint != null
               ? {'renderedContent': gm.searchEntryPoint!.renderedContent}

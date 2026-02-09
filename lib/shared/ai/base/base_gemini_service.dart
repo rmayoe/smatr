@@ -54,9 +54,9 @@ abstract class BaseGeminiService {
 
     // Add function declarations if present
     if (functionDeclarations.isNotEmpty) {
-      tools.add(Tool.functionDeclarations(
-        functionDeclarations.map((e) => e.toDeclaration()).toList(),
-      ));
+      tools.add(
+        Tool.functionDeclarations(functionDeclarations.map((e) => e.toDeclaration()).toList()),
+      );
     }
 
     // Add Google Search tool for grounding

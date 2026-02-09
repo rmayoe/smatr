@@ -95,12 +95,7 @@ class TypewriterTextState extends State<TypewriterText> with SingleTickerProvide
 
 /// Blinking cursor widget for typewriter effect
 class TypewriterCursor extends StatefulWidget {
-  const TypewriterCursor({
-    this.color,
-    this.width = 8,
-    this.height = 20,
-    super.key,
-  });
+  const TypewriterCursor({this.color, this.width = 8, this.height = 20, super.key});
 
   final Color? color;
   final double width;
@@ -116,10 +111,8 @@ class _TypewriterCursorState extends State<TypewriterCursor> with SingleTickerPr
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 500),
-    )..repeat(reverse: true);
+    _controller = AnimationController(vsync: this, duration: const Duration(milliseconds: 500))
+      ..repeat(reverse: true);
   }
 
   @override
