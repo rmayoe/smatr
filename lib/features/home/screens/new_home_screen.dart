@@ -11,11 +11,11 @@ import 'package:practae/features/home/blocs/post_interaction_cubit/post_interact
 import 'package:practae/features/home/screens/agents_screen.dart';
 import 'package:practae/features/home/screens/feeds_screen.dart';
 import 'package:practae/features/home/screens/settings_screen.dart';
+import 'package:practae/features/home/widgets/create_agent_popup.dart';
 import 'package:practae/routing/routes/route.dart';
 import 'package:practae/shared/data/repositories/post_interaction_repository.dart';
 import 'package:practae/shared/data/repositories/post_repository.dart';
 import 'package:practae/shared/utils/app_fonts.dart';
-import 'package:practae/features/home/widgets/create_agent_popup.dart';
 
 class NewHomeScreen extends StatefulWidget {
   final bool showCreateAgentPopup;

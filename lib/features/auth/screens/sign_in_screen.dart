@@ -1,3 +1,6 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:practae/components/app_button.dart';
 import 'package:practae/components/app_input.dart';
 import 'package:practae/constants/size_config.dart';
@@ -9,9 +12,6 @@ import 'package:practae/features/onboarding/widgets/onboarding_bg_base.dart';
 import 'package:practae/routing/routes/route.dart';
 import 'package:practae/shared/authentication/auth_status.dart';
 import 'package:practae/shared/utils/app_colors.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
 
 class SignIn extends StatefulWidget {
   const SignIn({super.key});
@@ -72,10 +72,7 @@ class _SignInState extends State<SignIn> {
                   children: [
                     const Text(
                       'Sign In',
-                      style: TextStyle(
-                        fontWeight: FontWeight.w900,
-                        fontSize: 25,
-                      ),
+                      style: TextStyle(fontWeight: FontWeight.w900, fontSize: 25),
                     ),
                     const SizedBox(height: 30),
                     if (errorMessage != null)
@@ -83,10 +80,7 @@ class _SignInState extends State<SignIn> {
                         padding: const EdgeInsets.symmetric(horizontal: 20),
                         child: Text(
                           errorMessage!,
-                          style: const TextStyle(
-                            color: Colors.red,
-                            fontSize: 14,
-                          ),
+                          style: const TextStyle(color: Colors.red, fontSize: 14),
                           textAlign: TextAlign.center,
                         ),
                       ),
@@ -142,12 +136,7 @@ class _SignInState extends State<SignIn> {
                           onPressed: () {
                             context.push(AppRoute.signUp.route());
                           },
-                          child: const Text(
-                            "Sign Up",
-                            style: TextStyle(
-                              color: AppColors.coral,
-                            ),
-                          ),
+                          child: const Text("Sign Up", style: TextStyle(color: AppColors.coral)),
                         ),
                       ],
                     ),

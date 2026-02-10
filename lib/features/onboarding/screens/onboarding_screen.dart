@@ -1,11 +1,11 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:go_router/go_router.dart';
 import 'package:practae/constants/assets.dart';
 import 'package:practae/features/onboarding/widgets/onboarding_1_widget.dart';
 import 'package:practae/features/onboarding/widgets/onboarding_2_widget.dart';
 import 'package:practae/features/onboarding/widgets/onboarding_bg_base.dart';
 import 'package:practae/shared/utils/app_colors.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
-import 'package:go_router/go_router.dart';
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
@@ -38,7 +38,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> with SingleTickerPr
   final String subText1 = 'Create intelligent agents that curate content\njust for you';
 
   final String mainText2 = 'Learn & Grow with AI';
-  final String subText2 = 'Get personalized feeds, insights, and content\ntailored to your interests';
+  final String subText2 =
+      'Get personalized feeds, insights, and content\ntailored to your interests';
 
   bool onScreen1 = true;
 
@@ -124,11 +125,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> with SingleTickerPr
                 alignment: Alignment.center,
                 child: GestureDetector(
                   onTap: () => _onContinuePressed(context),
-                  child: SvgPicture.asset(
-                    AppAssets.onboardingButton,
-                    width: 72,
-                    height: 72,
-                  ),
+                  child: SvgPicture.asset(AppAssets.onboardingButton, width: 72, height: 72),
                 ),
               ),
             ),

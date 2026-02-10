@@ -186,7 +186,8 @@ class ImagePostService extends BaseGeminiService implements IImagePostService {
   }) async {
     clearHistory();
 
-    final prompt = '''
+    final prompt =
+        '''
 ## Task: Generate an image for this social post
 
 ### Agent: $agentTitle
@@ -207,10 +208,7 @@ Generate ONLY an image that matches the above purpose. Focus on creating a clear
 
     subscription = responseStream.listen(
       (response) {
-        _log.debug(
-          'generateImageForPost',
-          'Received response with ${response.parts.length} parts',
-        );
+        _log.debug('generateImageForPost', 'Received response with ${response.parts.length} parts');
 
         Uint8List? imageData;
 
