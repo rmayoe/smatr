@@ -13,7 +13,7 @@ part 'agent_state.dart';
 class AgentBloc extends Cubit<AgentState> {
   AgentBloc() : super(const AgentState(agents: [], status: CubitStatus.initial));
 
-  final _repo = gi<AgentRepository>();
+  final _repo = gi<IAgentRepository>();
 
   Future<void> loadAgents() async {
     emit(state.copyWith(status: CubitStatus.loading));
@@ -53,6 +53,7 @@ class AgentBloc extends Cubit<AgentState> {
       summary: AISummaryModel(summary: data.summaryText, important: data.importantText),
       preferredContent: data.preferredContent,
       personalization: data.personalization,
+      profileImageUrl: data.profileImageUrl,
       isRetired: false,
     );
     await _repo.create(agent);

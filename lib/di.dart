@@ -39,7 +39,7 @@ Future<void> configureDependencies() async {
 
   // Register Repositories
   gi.registerSingletonAsync<PractaeRepository>(() => PractaeRepository.init());
-  gi.registerSingletonAsync<AgentRepository>(() => AgentRepository.init());
+  gi.registerSingletonAsync<IAgentRepository>(() => AgentRepository.init());
   gi.registerSingletonAsync<PostRepository>(() => PostRepository.init());
 
   // Register CommentResponseService (AI service for comment responses)
@@ -51,7 +51,7 @@ Future<void> configureDependencies() async {
 
   gi.registerSingletonAsync<PostInteractionRepository>(
     () => PostInteractionRepository.init(),
-    dependsOn: [PostRepository, AgentRepository, ICommentResponseService],
+    dependsOn: [PostRepository, IAgentRepository, ICommentResponseService],
   );
 
   // Register PractaeContentService (AI service for content generation)
@@ -68,7 +68,7 @@ Future<void> configureDependencies() async {
   gi.registerLazySingleton<PractaeGenerationService>(
     () => PractaeGenerationService(
       gi<PractaeRepository>(),
-      gi<AgentRepository>(),
+      gi<IAgentRepository>(),
       gi<PractaeContentService>(),
     ),
   );
@@ -108,7 +108,7 @@ Future<void> configureDependencies() async {
   gi.registerLazySingleton<FeedGenerationService>(
     () => FeedGenerationService(
       gi<PostRepository>(),
-      gi<AgentRepository>(),
+      gi<IAgentRepository>(),
       gi<IFeedContentService>(),
       gi<IImagePostService>(),
       gi<ISearchPostService>(),

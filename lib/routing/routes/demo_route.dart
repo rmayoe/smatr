@@ -5,7 +5,7 @@ class DemoRoute extends AppRoute {
 
   @override
   Page<dynamic> pageBuilder(BuildContext context, GoRouterState state) =>
-      buildPageWithAnimation(context: context, state: state, child: const DemoThread());
+      buildPageWithAnimation(context: context, state: state, child: const DemoLogoScreen());
 
   @override
   String route() => path;

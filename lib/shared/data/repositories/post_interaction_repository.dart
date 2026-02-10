@@ -37,7 +37,7 @@ class PostInteractionRepository {
     final datastore = gi<Datastore>();
     final commentsBox = await datastore.openBox<PostCommentLocalEntity>('post_comments');
     final postRepository = gi<PostRepository>();
-    final agentRepository = gi<AgentRepository>();
+    final agentRepository = gi<IAgentRepository>();
     final authService = gi<AuthService>();
     final commentAiService = gi<ICommentResponseService>();
     return PostInteractionRepository(

@@ -5,6 +5,7 @@ import 'package:practae/features/chat/logic/plan_chat_cubit.dart';
 import 'package:practae/routing/routes/route.dart';
 import 'package:practae/shared/utils/app_colors.dart';
 import 'package:practae/shared/utils/app_fonts.dart';
+import 'package:practae/widgets/loading_indicator.dart';
 
 class PlanCreationLoadingScreen extends StatelessWidget {
   const PlanCreationLoadingScreen({super.key});
@@ -96,13 +97,7 @@ class _LoadingAnimationState extends State<_LoadingAnimation> with SingleTickerP
               shape: BoxShape.circle,
               color: AppColors.coral.withValues(alpha: 0.1),
             ),
-            child: const Center(
-              child: SizedBox(
-                width: 48,
-                height: 48,
-                child: CircularProgressIndicator(color: AppColors.coral, strokeWidth: 3),
-              ),
-            ),
+            child: const Center(child: LoadingIndicator(size: 24)),
           ),
         );
       },

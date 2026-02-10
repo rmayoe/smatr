@@ -75,17 +75,7 @@ Type: single_select
 - Use markers that make sense for this specific field
 - Type: single_select
 
-## Q4: Specific Focus Areas
-
-**Purpose:** Identify which sub-topics or aspects they care about most
-
-- This is the MOST IMPORTANT customization question
-- Identify 4-5 major sub-topics, specializations, or aspects within [TOPIC]
-- Options should be concrete, specific parts of the field
-- Allow them to narrow their learning focus
-- Type: multi_select (mark as "select all that apply")
-
-## Q5: Unique Contextual Question
+## Q4: Unique Contextual Question
 
 **Purpose:** Gather context that ONLY matters for this specific topic
 
@@ -94,18 +84,9 @@ Type: single_select
 - Generate question and 3-4 options based on what contextual factor would significantly shape teaching
 - Type: single_select or multi_select (depending on question)
 
-## Q6: Format Preference
-
-**Purpose:** Determine how they want insights presented
-- Consider what makes sense for this topic (code vs. concepts, examples vs. principles, etc.)
-- "Quick insights"
-- "Random facts"
-- "Longer deep dives"
-- "Mix it up based on topic"
-
-## Q7 Sub Topic Selection
+## Q5 Sub Topic Selection
 Purpose: to see what topic they are interested in seeing 
-- Generate 7- 10 attention grabbing related subtopics, 
+- Generate 3- 5 attention grabbing related subtopics, 
 - keep them very short, approx 4 words
 
 ## FLOW

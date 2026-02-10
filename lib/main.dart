@@ -1,5 +1,6 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
+import 'package:hive/hive.dart';
 import 'package:practae/app/app.dart';
 import 'package:practae/di.dart';
 import 'package:practae/firebase_options.dart';
@@ -12,8 +13,8 @@ void main() async {
   await Datastore.initStorage();
 
   // // Delete corrupted practae box before opening (schema changed)
-  // await Hive.deleteBoxFromDisk(DatastoreDataString.posts.name);
-  // await Hive.deleteBoxFromDisk(DatastoreDataString.agent.name);
+  await Hive.deleteBoxFromDisk(DatastoreDataString.posts.name);
+  await Hive.deleteBoxFromDisk(DatastoreDataString.agent.name);
 
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   await configureDependencies();

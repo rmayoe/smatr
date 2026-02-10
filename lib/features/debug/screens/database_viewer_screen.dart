@@ -10,6 +10,7 @@ import 'package:practae/shared/domain/entities/local/content_local_entity.dart';
 import 'package:practae/shared/domain/entities/local/personalize_data_local_entity.dart';
 import 'package:practae/shared/domain/entities/local/practae_local_entity.dart';
 import 'package:practae/shared/utils/app_colors.dart';
+import 'package:practae/widgets/loading_indicator.dart';
 
 class DatabaseViewerScreen extends StatefulWidget {
   const DatabaseViewerScreen({super.key});
@@ -108,7 +109,7 @@ class _DatabaseViewerScreenState extends State<DatabaseViewerScreen> {
         ],
       ),
       body: _isLoading
-          ? const Center(child: CircularProgressIndicator(color: AppColors.coral))
+          ? const Center(child: LoadingIndicator())
           : ListView.builder(
               padding: const EdgeInsets.all(16),
               itemCount: _boxNames.length,

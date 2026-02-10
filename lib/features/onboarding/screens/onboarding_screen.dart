@@ -34,11 +34,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> with SingleTickerPr
     super.dispose();
   }
 
-  final String mainText1 = 'Sync across devices easily';
-  final String subText1 = 'Share text, images, links and more with all\nyour devices';
+  final String mainText1 = 'Discover Your Personal AI Agents';
+  final String subText1 = 'Create intelligent agents that curate content\njust for you';
 
-  final String mainText2 = 'Sync across devices easily 2';
-  final String subText2 = 'Share text, images, links and more with  2';
+  final String mainText2 = 'Learn & Grow with AI';
+  final String subText2 = 'Get personalized feeds, insights, and content\ntailored to your interests';
 
   bool onScreen1 = true;
 

@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:practae/enums/cubit_status.dart';
+import 'package:practae/features/agent/blocs/agent_bloc.dart';
 import 'package:practae/features/agent/logic/agent_creation_cubit.dart';
 import 'package:practae/features/agent/widgets/agent_creation_widgets.dart';
 import 'package:practae/shared/utils/app_colors.dart';
 import 'package:practae/shared/utils/app_fonts.dart';
 import 'package:practae/shared/utils/app_images.dart';
 import 'package:practae/shared/utils/constants.dart';
+import 'package:practae/widgets/loading_indicator.dart';
 
 /// AI-DESC: Agent persona screen displays the AI-generated persona traits
 /// including an editable profile image, username, and persona description.
@@ -48,6 +50,8 @@ class _AgentPersonaScreenState extends State<AgentPersonaScreen> {
     final agent = await cubit.createAgent();
 
     if (agent != null && mounted) {
+      // Refresh the agent list so the new agent appears in the agents tab
+      context.read<AgentBloc>().loadAgents();
       Navigator.of(context).pop(agent);
     }
   }
@@ -71,7 +75,11 @@ class _AgentPersonaScreenState extends State<AgentPersonaScreen> {
         final isCreating = state.status == CubitStatus.loading;
 
         if (isCreating) {
-          return const AgentCreationLoadingState(message: 'Creating your agent...');
+          // Show specific message for suggested topics loading
+          final message = state.isSuggestedTopicsLoading
+              ? 'Generating personalized topics...'
+              : 'Creating agent...';
+          return AgentCreationLoadingState(message: message);
         }
 
         return Scaffold(
@@ -126,9 +134,10 @@ class _AgentPersonaScreenState extends State<AgentPersonaScreen> {
                 Padding(
                   padding: const EdgeInsets.only(left: 24, right: 24, bottom: 32),
                   child: AgentCreationNextButton(
-                    onTap: state.isPersonaReady ? _createAgent : () {},
+                    onTap: _createAgent,
                     label: 'Create Agent',
                     icon: Icons.check,
+                    isActive: state.isPersonaReady,
                   ),
                 ),
               ],
@@ -163,7 +172,7 @@ class _AgentPersonaScreenState extends State<AgentPersonaScreen> {
                 child: state.isRegeneratingImage
                     ? const Padding(
                         padding: EdgeInsets.all(6),
-                        child: CircularProgressIndicator(strokeWidth: 2, color: white),
+                        child: LoadingIndicator(size: 5, color: white),
                       )
                     : const Icon(Icons.refresh, size: 16, color: white),
               ),
@@ -180,7 +189,7 @@ class _AgentPersonaScreenState extends State<AgentPersonaScreen> {
         width: 100,
         height: 100,
         decoration: BoxDecoration(color: Colors.grey.shade200, shape: BoxShape.circle),
-        child: const Center(child: CircularProgressIndicator(color: AppColors.purple)),
+        child: const Center(child: LoadingIndicator(size: 14)),
       );
     }
 

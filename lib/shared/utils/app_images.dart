@@ -16,4 +16,8 @@ class AppImages {
   static const String arrowUpCircle = '$_icons/arrow_up_circle.svg';
   static const String squid = '$_icons/squid.svg';
   static const String close = '$_icons/close.svg';
+  static const String loadCircle = '$_icons/load_circle.svg';
+  static const String loadTriangle = '$_icons/load_triangle.svg';
+  static const String loadSquare = '$_icons/load_square.svg';
+  static const String logo = '$_icons/logo.svg';
 }

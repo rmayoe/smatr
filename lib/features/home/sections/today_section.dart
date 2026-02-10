@@ -8,6 +8,7 @@ import 'package:practae/shared/domain/models/practae_model.dart';
 import 'package:practae/shared/utils/app_colors.dart';
 import 'package:practae/shared/utils/app_fonts.dart';
 import 'package:practae/shared/utils/constants.dart';
+import 'package:practae/widgets/loading_indicator.dart';
 
 class TodaySection extends StatefulWidget {
   const TodaySection({super.key});
@@ -30,10 +31,7 @@ class _TodaySectionState extends State<TodaySection> {
         if (state.status == CubitStatus.loading) {
           return const SliverToBoxAdapter(
             child: Center(
-              child: Padding(
-                padding: EdgeInsets.all(40),
-                child: CircularProgressIndicator(color: AppColors.coral),
-              ),
+              child: Padding(padding: EdgeInsets.all(40), child: LoadingIndicator()),
             ),
           );
         }

@@ -10,6 +10,7 @@ import 'package:practae/shared/ai/services/discover_article_service.dart';
 import 'package:practae/shared/utils/app_colors.dart';
 import 'package:practae/shared/utils/app_fonts.dart';
 import 'package:practae/shared/utils/constants.dart';
+import 'package:practae/widgets/loading_indicator.dart';
 import 'package:practae/widgets/typewriter_text.dart';
 
 class DiscoverArticleScreen extends StatelessWidget {
@@ -191,7 +192,7 @@ class _LoadingView extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const CircularProgressIndicator(color: AppColors.coral),
+            const LoadingIndicator(),
             const SizedBox(height: 24),
             Text('Exploring...', style: AppFonts.titleMedium(color: AppColors.darkGray6)),
             const SizedBox(height: 12),
@@ -270,7 +271,6 @@ class _ArticleContentViewState extends State<_ArticleContentView> {
               padding: EdgeInsets.only(top: 8),
               child: TypewriterCursor(color: AppColors.coral),
             ),
-          if (widget.state.isComplete) const _ArticleEndIndicator(),
           const SizedBox(height: 40),
         ],
       ),
@@ -308,24 +308,24 @@ class _ArticleBody extends StatelessWidget {
       config: MarkdownConfig(
         configs: [
           H1Config(
-            style: AppFonts.titleLarge(color: AppColors.darkGray6, fontWeight: bold),
+            style: AppFonts.bodyLarge(color: AppColors.text100, fontWeight: bold),
           ),
           H2Config(
-            style: AppFonts.titleMedium(
+            style: AppFonts.bodyLarge(
               color: AppColors.darkGray6,
               fontWeight: bold,
             ).copyWith(fontSize: 20),
           ),
           H3Config(
-            style: AppFonts.titleMedium(color: AppColors.darkGray6, fontWeight: semiBold),
+            style: AppFonts.titleMedium(color: AppColors.text100, fontWeight: semiBold),
           ),
           PConfig(
-            textStyle: AppFonts.bodyLarge(
-              color: AppColors.darkGray7,
+            textStyle: AppFonts.bodyMedium(
+              color: AppColors.text100,
               fontWeight: regular,
             ).copyWith(height: 1.7),
           ),
-          BlockquoteConfig(textColor: AppColors.darkGray7, sideColor: AppColors.coral),
+          BlockquoteConfig(textColor: AppColors.darkGray7, sideColor: AppColors.purple),
           HrConfig(color: AppColors.gray100, height: 1),
         ],
       ),

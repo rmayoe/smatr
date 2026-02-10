@@ -18,6 +18,7 @@ class AppRoutes {
       AppRoute.onboarding.toGoRoute(),
       AppRoute.signIn.toGoRoute(),
       AppRoute.signUp.toGoRoute(),
+      AppRoute.followAgents.toGoRoute(),
       AppRoute.home.toGoRoute(),
       AppRoute.chat.toGoRoute(),
       AppRoute.agentCreation.toGoRoute(),

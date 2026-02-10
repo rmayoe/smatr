@@ -4,6 +4,7 @@ import 'package:practae/shared/utils/app_colors.dart';
 import 'package:practae/shared/utils/app_fonts.dart';
 import 'package:practae/shared/utils/app_images.dart';
 import 'package:practae/shared/utils/constants.dart';
+import 'package:practae/widgets/loading_indicator.dart';
 
 /// Background color for agent creation screens
 const agentCreationBackgroundColor = Color(0xFFFEFBF6);
@@ -73,24 +74,27 @@ class AgentCreationNextButton extends StatelessWidget {
     required this.onTap,
     this.label = 'Next',
     this.icon = Icons.arrow_forward,
+    this.isActive = true,
   });
 
   final VoidCallback onTap;
   final String label;
   final IconData icon;
+  final bool isActive;
 
   @override
   Widget build(BuildContext context) {
+    final color = isActive ? AppColors.purple : AppColors.purple.withOpacity(0.4);
     return Align(
       alignment: Alignment.center,
       child: GestureDetector(
-        onTap: onTap,
+        onTap: isActive ? onTap : null,
         child: Container(
           margin: const EdgeInsets.only(top: 8),
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
           decoration: BoxDecoration(
             color: Colors.transparent,
-            border: Border.all(color: AppColors.purple, width: 1.5),
+            border: Border.all(color: color, width: 1.5),
             borderRadius: BorderRadius.circular(24),
           ),
           child: Row(
@@ -98,10 +102,10 @@ class AgentCreationNextButton extends StatelessWidget {
             children: [
               Text(
                 label,
-                style: AppFonts.bodyMedium(color: AppColors.purple, fontWeight: bold),
+                style: AppFonts.bodyMedium(color: color, fontWeight: bold),
               ),
               const SizedBox(width: 8),
-              Icon(icon, size: 16, color: AppColors.purple),
+              Icon(icon, size: 16, color: color),
             ],
           ),
         ),
@@ -281,7 +285,7 @@ class AgentCreationLoadingState extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const CircularProgressIndicator(color: AppColors.purple),
+            const LoadingIndicator(),
             const SizedBox(height: 24),
             Text(message, style: AppFonts.bodyMedium(color: AppColors.text03)),
           ],

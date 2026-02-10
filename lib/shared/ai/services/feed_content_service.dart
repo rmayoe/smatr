@@ -7,6 +7,7 @@ import 'package:practae/shared/ai/functions/generate_feed_content_function.dart'
 import 'package:practae/shared/ai/models/ai_response.dart';
 import 'package:practae/shared/ai/models/feed_content_result.dart';
 import 'package:practae/shared/domain/models/personalize_data_model.dart';
+import 'package:practae/shared/domain/models/suggested_question_model.dart';
 import 'package:practae/shared/utils/logg.dart';
 
 const _log = AppLog('FeedContentService');
@@ -18,7 +19,7 @@ abstract class IFeedContentService {
     required String agentTitle,
     required String agentSummary,
     required List<String> preferredContent,
-    required int postCount,
+    required List<SuggestedQuestionModel> questions,
     List<PersonalizeDataModel>? personalization,
   });
 }
@@ -43,7 +44,7 @@ class FeedContentService extends BaseGeminiService implements IFeedContentServic
     required String agentTitle,
     required String agentSummary,
     required List<String> preferredContent,
-    required int postCount,
+    required List<SuggestedQuestionModel> questions,
     List<PersonalizeDataModel>? personalization,
   }) async {
     // Clear chat history to avoid any stale/corrupted state
@@ -53,11 +54,14 @@ class FeedContentService extends BaseGeminiService implements IFeedContentServic
       agentTitle: agentTitle,
       agentSummary: agentSummary,
       preferredContent: preferredContent,
-      postCount: postCount,
+      questions: questions,
       personalization: personalization,
     );
 
-    _log.debug('generatePostContent', 'Generating $postCount posts for agent: $agentTitle');
+    _log.debug(
+      'generatePostContent',
+      'Generating ${questions.length} posts for agent: $agentTitle',
+    );
 
     // Validate prompt isn't empty
     if (prompt.trim().isEmpty) {
@@ -126,14 +130,14 @@ class FeedContentService extends BaseGeminiService implements IFeedContentServic
     required String agentTitle,
     required String agentSummary,
     required List<String> preferredContent,
-    required int postCount,
+    required List<SuggestedQuestionModel> questions,
     List<PersonalizeDataModel>? personalization,
   }) {
     final buffer = StringBuffer();
 
     buffer.writeln('## Agent: $agentTitle');
     buffer.writeln();
-    buffer.writeln('### Summary');
+    buffer.writeln('### Your Expertise');
     buffer.writeln(agentSummary);
     buffer.writeln();
     buffer.writeln('### Preferred Content Format');
@@ -141,16 +145,24 @@ class FeedContentService extends BaseGeminiService implements IFeedContentServic
     buffer.writeln();
 
     if (personalization != null && personalization.isNotEmpty) {
-      buffer.writeln('### User Preferences');
+      buffer.writeln('### User Context');
       for (final pref in personalization) {
         buffer.writeln('- ${pref.question}: ${pref.selectedAnswers.join(", ")}');
       }
       buffer.writeln();
     }
 
+    buffer.writeln('### Questions to Answer');
+    buffer.writeln('Create a post answering EACH of these questions:');
+    buffer.writeln();
+    for (final q in questions) {
+      buffer.writeln('- [${q.id}] ${q.question}');
+    }
+    buffer.writeln();
     buffer.writeln('### Task');
-    buffer.writeln('Generate $postCount engaging social posts about $agentTitle.');
-    buffer.writeln('Mix single posts and threads (1-6 part threads).');
+    buffer.writeln('Generate ${questions.length} posts, one for each question above.');
+    buffer.writeln('Return the exact question ID with each answer.');
+    buffer.writeln('Mix single posts and threads where appropriate.');
 
     return buffer.toString();
   }

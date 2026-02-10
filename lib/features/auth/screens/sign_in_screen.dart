@@ -41,7 +41,7 @@ class _SignInState extends State<SignIn> {
             });
           } else if (state.status == CubitStatus.success &&
               state.authStatus == AuthStatus.authenticated) {
-            context.replace(AppRoute.home.route());
+            context.replace(AppRoute.followAgents.route());
           }
         },
         child: Scaffold(
@@ -55,7 +55,7 @@ class _SignInState extends State<SignIn> {
                 child: TextButton(
                   onPressed: () => authBloc.signInAnonymously(),
                   child: const Text(
-                    'Skip',
+                    'Sign in Later',
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,

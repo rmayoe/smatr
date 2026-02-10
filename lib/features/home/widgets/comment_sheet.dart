@@ -8,6 +8,7 @@ import 'package:practae/shared/domain/models/post_comment_model.dart';
 import 'package:practae/shared/utils/app_colors.dart';
 import 'package:practae/shared/utils/app_fonts.dart';
 import 'package:practae/shared/utils/app_images.dart';
+import 'package:practae/widgets/loading_indicator.dart';
 import 'package:practae/widgets/typewriter_text.dart';
 
 /// Represents a user comment paired with its AI response
@@ -121,7 +122,7 @@ class _CommentSheetState extends State<CommentSheet> {
               // Comments list - shows pairs (user comment + AI response)
               Expanded(
                 child: isLoading
-                    ? const Center(child: CircularProgressIndicator())
+                    ? const Center(child: LoadingIndicator())
                     : commentPairs.isEmpty
                     ? const _EmptyComments()
                     : ListView.builder(

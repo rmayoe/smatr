@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
@@ -13,6 +15,7 @@ import 'package:practae/shared/domain/models/post_model.dart';
 import 'package:practae/shared/utils/app_colors.dart';
 import 'package:practae/shared/utils/app_fonts.dart';
 import 'package:practae/shared/utils/app_images.dart';
+import 'package:practae/widgets/loading_indicator.dart';
 import 'package:visibility_detector/visibility_detector.dart';
 
 class FeedsScreen extends StatelessWidget {
@@ -32,10 +35,22 @@ class _FeedsView extends StatefulWidget {
 }
 
 class _FeedsViewState extends State<_FeedsView> {
+  Timer? _pollTimer;
+
   @override
   void initState() {
     super.initState();
     context.read<FeedsBloc>().loadFeed();
+    // Poll for new posts every 5 seconds
+    _pollTimer = Timer.periodic(const Duration(seconds: 5), (_) {
+      context.read<FeedsBloc>().pollForNewPosts();
+    });
+  }
+
+  @override
+  void dispose() {
+    _pollTimer?.cancel();
+    super.dispose();
   }
 
   @override
@@ -59,7 +74,7 @@ class _FeedsViewState extends State<_FeedsView> {
                 }
 
                 if (state.posts.isEmpty) {
-                  return const _EmptyState();
+                  return const _LoadingState();
                 }
 
                 // Wrap with Stack to show generation indicator
@@ -67,15 +82,7 @@ class _FeedsViewState extends State<_FeedsView> {
                   children: [
                     _FeedList(posts: state.posts),
                     if (state.isGenerating)
-                      const Positioned(
-                        top: 0,
-                        left: 0,
-                        right: 0,
-                        child: LinearProgressIndicator(
-                          backgroundColor: Colors.transparent,
-                          color: AppColors.coral,
-                        ),
-                      ),
+                      const Positioned(top: 0, left: 0, right: 0, child: LoadingIndicator()),
                   ],
                 );
               },
@@ -96,7 +103,11 @@ class _FeedsHeader extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [SvgPicture.asset(AppImages.menu), SvgPicture.asset(AppImages.search)],
+        children: [
+          SvgPicture.asset(AppImages.menu),
+          SvgPicture.asset(AppImages.logo),
+          SvgPicture.asset(AppImages.search),
+        ],
       ),
     );
   }
@@ -200,20 +211,6 @@ class _EmptyState extends StatelessWidget {
               style: AppFonts.bodySmall(color: AppColors.text02),
               textAlign: TextAlign.center,
             ),
-            const SizedBox(height: 24),
-            ElevatedButton(
-              onPressed: () {
-                // Navigate to agents tab (index 1 in bottom nav)
-                // This will be handled by parent navigation
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.coral,
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-              ),
-              child: Text('Create Agent', style: AppFonts.bodyMedium(color: Colors.white)),
-            ),
           ],
         ),
       ),
@@ -227,10 +224,7 @@ class _LoadingState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const Center(
-      child: Padding(
-        padding: EdgeInsets.all(40),
-        child: CircularProgressIndicator(color: AppColors.coral),
-      ),
+      child: Padding(padding: EdgeInsets.all(40), child: LoadingIndicator()),
     );
   }
 }

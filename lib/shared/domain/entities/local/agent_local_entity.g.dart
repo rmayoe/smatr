@@ -26,13 +26,16 @@ class AgentLocalEntityAdapter extends TypeAdapter<AgentLocalEntity> {
       isRetired: fields[5] as bool,
       profileImagePath: fields[7] as String?,
       profileImageUrl: fields[8] as String?,
+      suggestedTopics: (fields[9] as List?)?.cast<SuggestedTopicLocalEntity>(),
+      currentQuestion: fields[10] as SuggestedQuestionLocalEntity?,
+      answeredQuestions: (fields[11] as List?)?.cast<String>(),
     );
   }
 
   @override
   void write(BinaryWriter writer, AgentLocalEntity obj) {
     writer
-      ..writeByte(9)
+      ..writeByte(12)
       ..writeByte(0)
       ..write(obj.id)
       ..writeByte(1)
@@ -50,7 +53,13 @@ class AgentLocalEntityAdapter extends TypeAdapter<AgentLocalEntity> {
       ..writeByte(7)
       ..write(obj.profileImagePath)
       ..writeByte(8)
-      ..write(obj.profileImageUrl);
+      ..write(obj.profileImageUrl)
+      ..writeByte(9)
+      ..write(obj.suggestedTopics)
+      ..writeByte(10)
+      ..write(obj.currentQuestion)
+      ..writeByte(11)
+      ..write(obj.answeredQuestions);
   }
 
   @override

@@ -6,6 +6,7 @@ import 'package:practae/features/agent/screens/agent_persona_screen.dart';
 import 'package:practae/features/agent/screens/agent_start_screen.dart';
 import 'package:practae/shared/ai/services/agent_creation_service.dart';
 import 'package:practae/shared/ai/services/agent_persona_service.dart';
+import 'package:practae/shared/ai/services/suggested_topics_service.dart';
 
 /// Main flow coordinator for agent creation personalisation
 class AgentCreationFlow extends StatelessWidget {
@@ -14,8 +15,11 @@ class AgentCreationFlow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) =>
-          AgentCreationCubit(AgentCreationService(), AgentPersonaService())..initialize(),
+      create: (_) => AgentCreationCubit(
+        AgentCreationService(),
+        AgentPersonaService(),
+        SuggestedTopicsService(),
+      )..initialize(),
       child: const _AgentCreationFlowContent(),
     );
   }

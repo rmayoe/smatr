@@ -71,7 +71,7 @@ class PostCard extends StatelessWidget {
                           children: [
                             Flexible(
                               child: Text(
-                                post.title,
+                                post.question ?? post.title,
                                 overflow: TextOverflow.ellipsis,
                                 style: AppFonts.bodySmall(color: AppColors.textLight),
                               ),
@@ -103,8 +103,8 @@ class PostCard extends StatelessWidget {
                     threadIndex: contentIndex,
                   ),
 
-                  // Show image if present
-                  if (post.hasImage) ...[
+                  // Show image only on main post (first post in thread)
+                  if (post.hasImage && contentIndex == null) ...[
                     const SizedBox(height: 12),
                     _PostImage(imagePath: post.imagePath!),
                   ],
@@ -218,12 +218,15 @@ class _PostHeader extends StatelessWidget {
   }
 }
 
-/// Post content with inline thread indicator
-class _PostContent extends StatelessWidget {
+/// Post content with inline thread indicator and "See more" functionality
+class _PostContent extends StatefulWidget {
   final String content;
   final bool isThread;
   final int threadLength;
   final int? threadIndex;
+
+  /// Maximum character length before truncation
+  static const int maxLength = 200;
 
   const _PostContent({
     required this.content,
@@ -233,19 +236,73 @@ class _PostContent extends StatelessWidget {
   });
 
   @override
+  State<_PostContent> createState() => _PostContentState();
+}
+
+class _PostContentState extends State<_PostContent> {
+  bool _isExpanded = false;
+
+  bool get _shouldTruncate => widget.content.length > _PostContent.maxLength;
+
+  bool get _showSeeMore => _shouldTruncate && !_isExpanded;
+
+  String get _displayContent {
+    if (_showSeeMore) {
+      return '${widget.content.substring(0, _PostContent.maxLength).trimRight()}...';
+    }
+    return widget.content;
+  }
+
+  @override
   Widget build(BuildContext context) {
-    if (!isThread) {
-      return Text(
-        content,
-        style: AppFonts.bodySmall(color: AppColors.text200).copyWith(height: 1.6),
+    final textStyle = AppFonts.bodySmall(color: AppColors.text200).copyWith(height: 1.6);
+
+    if (!widget.isThread) {
+      return RichText(
+        text: TextSpan(
+          style: textStyle,
+          children: [
+            TextSpan(text: _displayContent),
+            if (_showSeeMore) ...[
+              const TextSpan(text: ' '),
+              WidgetSpan(
+                alignment: PlaceholderAlignment.middle,
+                child: GestureDetector(
+                  onTap: () => setState(() => _isExpanded = true),
+                  child: Text(
+                    'See more',
+                    style: AppFonts.bodySmall(
+                      color: AppColors.purple,
+                    ).copyWith(fontWeight: FontWeight.w500),
+                  ),
+                ),
+              ),
+            ],
+          ],
+        ),
       );
     }
 
     return RichText(
       text: TextSpan(
-        style: AppFonts.bodySmall(color: AppColors.text200).copyWith(height: 1.6, fontSize: 13),
+        style: textStyle.copyWith(fontSize: 13),
         children: [
-          TextSpan(text: content),
+          TextSpan(text: _displayContent),
+          if (_showSeeMore) ...[
+            const TextSpan(text: ' '),
+            WidgetSpan(
+              alignment: PlaceholderAlignment.middle,
+              child: GestureDetector(
+                onTap: () => setState(() => _isExpanded = true),
+                child: Text(
+                  'See more',
+                  style: AppFonts.bodySmall(
+                    color: AppColors.purple,
+                  ).copyWith(fontWeight: FontWeight.w500),
+                ),
+              ),
+            ),
+          ],
           const TextSpan(text: ' '),
           WidgetSpan(
             alignment: PlaceholderAlignment.middle,
@@ -256,7 +313,7 @@ class _PostContent extends StatelessWidget {
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Text(
-                '${threadIndex ?? '1'}/$threadLength',
+                '${widget.threadIndex ?? '1'}/${widget.threadLength}',
                 style: AppFonts.bodyXS(
                   color: AppColors.text100,
                 ).copyWith(fontWeight: FontWeight.w500, height: 1),

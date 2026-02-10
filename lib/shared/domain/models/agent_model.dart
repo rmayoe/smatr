@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:equatable/equatable.dart';
 import 'package:practae/shared/domain/models/ai_summary_model.dart';
 import 'package:practae/shared/domain/models/personalize_data_model.dart';
+import 'package:practae/shared/domain/models/suggested_question_model.dart';
+import 'package:practae/shared/domain/models/suggested_topic_model.dart';
 
 class AgentModel with EquatableMixin {
   final String id;
@@ -15,6 +17,13 @@ class AgentModel with EquatableMixin {
   final String? profileImagePath; // File path to AI-generated profile image
   final String? profileImageUrl; // Fallback Unsplash URL
 
+  // Suggested topics and questions (nullable for backward compatibility)
+  final List<SuggestedTopicModel>? suggestedTopics;
+  final SuggestedQuestionModel? currentQuestion;
+
+  // Questions that have been answered (never ask again)
+  final List<String> answeredQuestions;
+
   const AgentModel({
     required this.id,
     required this.title,
@@ -25,6 +34,9 @@ class AgentModel with EquatableMixin {
     this.isRetired = false,
     this.profileImagePath,
     this.profileImageUrl,
+    this.suggestedTopics,
+    this.currentQuestion,
+    this.answeredQuestions = const [],
   });
 
   /// Returns true if agent has a profile image file
@@ -32,6 +44,15 @@ class AgentModel with EquatableMixin {
 
   /// Get profile image file (check exists before using)
   File? get profileImageFile => profileImagePath != null ? File(profileImagePath!) : null;
+
+  /// Get all unanswered questions from suggested topics
+  List<SuggestedQuestionModel> getUnansweredQuestions() {
+    if (suggestedTopics == null || suggestedTopics!.isEmpty) return [];
+
+    final allQuestions = suggestedTopics!.expand((topic) => topic.questions).toList();
+
+    return allQuestions.where((q) => !answeredQuestions.contains(q.id)).toList();
+  }
 
   AgentModel copyWith({
     String? id,
@@ -43,6 +64,9 @@ class AgentModel with EquatableMixin {
     bool? isRetired,
     String? profileImagePath,
     String? profileImageUrl,
+    List<SuggestedTopicModel>? suggestedTopics,
+    SuggestedQuestionModel? currentQuestion,
+    List<String>? answeredQuestions,
   }) {
     return AgentModel(
       id: id ?? this.id,
@@ -54,6 +78,9 @@ class AgentModel with EquatableMixin {
       isRetired: isRetired ?? this.isRetired,
       profileImagePath: profileImagePath ?? this.profileImagePath,
       profileImageUrl: profileImageUrl ?? this.profileImageUrl,
+      suggestedTopics: suggestedTopics ?? this.suggestedTopics,
+      currentQuestion: currentQuestion ?? this.currentQuestion,
+      answeredQuestions: answeredQuestions ?? this.answeredQuestions,
     );
   }
 
@@ -68,5 +95,8 @@ class AgentModel with EquatableMixin {
     isRetired,
     profileImagePath,
     profileImageUrl,
+    suggestedTopics,
+    currentQuestion,
+    answeredQuestions,
   ];
 }

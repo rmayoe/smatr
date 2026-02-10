@@ -50,7 +50,7 @@ class CreateAgentFunction extends BaseFunctionCall {
 
     // Save to repository
     try {
-      final repository = gi<AgentRepository>();
+      final repository = gi<IAgentRepository>();
       await repository.create(finalAgent);
 
       // Generate the first practae for this agent

@@ -63,6 +63,13 @@ class PostLocalEntity {
   @HiveField(17)
   final List<String>? discoverMoreQuestions;
 
+  // Question this post answers - nullable for backward compatibility
+  @HiveField(18)
+  final String? question;
+
+  @HiveField(19)
+  final String? questionId;
+
   PostLocalEntity({
     required this.id,
     required this.title,
@@ -82,6 +89,8 @@ class PostLocalEntity {
     this.commentCount,
     this.isBookmarkedByUser,
     this.discoverMoreQuestions,
+    this.question,
+    this.questionId,
   });
 
   factory PostLocalEntity.fromModel(PostModel model) {
@@ -106,6 +115,8 @@ class PostLocalEntity {
       discoverMoreQuestions: model.discoverMoreQuestions.isEmpty
           ? null
           : model.discoverMoreQuestions,
+      question: model.question,
+      questionId: model.questionId,
     );
   }
 
@@ -129,6 +140,8 @@ class PostLocalEntity {
       commentCount: commentCount ?? 0,
       isBookmarkedByUser: isBookmarkedByUser ?? false,
       discoverMoreQuestions: discoverMoreQuestions ?? const [],
+      question: question,
+      questionId: questionId,
     );
   }
 }

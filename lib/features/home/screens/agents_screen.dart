@@ -11,6 +11,7 @@ import 'package:practae/shared/utils/app_colors.dart';
 import 'package:practae/shared/utils/app_fonts.dart';
 import 'package:practae/shared/utils/app_images.dart';
 import 'package:practae/shared/utils/string_extension.dart';
+import 'package:practae/widgets/loading_indicator.dart';
 
 class AgentsScreen extends StatefulWidget {
   final VoidCallback onCreatePressed;
@@ -40,11 +41,7 @@ class _AgentsScreenState extends State<AgentsScreen> {
                     children: [
                       Row(
                         children: [
-                          Icon(
-                            Icons.perm_contact_calendar_rounded,
-                            size: 15,
-                            color: AppColors.textLight,
-                          ),
+                          SvgPicture.asset(AppImages.logo),
                           const SizedBox(width: 7),
                           Text(
                             'Agents',
@@ -90,9 +87,7 @@ class _AgentsScreenState extends State<AgentsScreen> {
                       : BlocBuilder<AgentBloc, AgentState>(
                           builder: (context, state) {
                             if (state.status == CubitStatus.loading) {
-                              return const Center(
-                                child: CircularProgressIndicator(color: AppColors.coral),
-                              );
+                              return const Center(child: LoadingIndicator());
                             }
 
                             final agents = _filterMode == 'active'

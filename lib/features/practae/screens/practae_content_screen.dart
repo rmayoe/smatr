@@ -9,6 +9,7 @@ import 'package:practae/shared/data/repositories/practae_repository.dart';
 import 'package:practae/shared/domain/models/content_data.dart';
 import 'package:practae/shared/utils/app_colors.dart';
 import 'package:practae/shared/utils/app_fonts.dart';
+import 'package:practae/widgets/loading_indicator.dart';
 
 class PractaeContentScreen extends StatelessWidget {
   final String practaeId;
@@ -60,7 +61,7 @@ class _PractaeContentView extends StatelessWidget {
     switch (state.status) {
       case PractaeContentStatus.initial:
       case PractaeContentStatus.loading:
-        return const Center(child: CircularProgressIndicator(color: AppColors.coral));
+        return const Center(child: LoadingIndicator());
 
       case PractaeContentStatus.error:
         return Center(

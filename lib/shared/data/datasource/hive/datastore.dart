@@ -13,6 +13,8 @@ import 'package:practae/shared/domain/entities/local/roadmap_local_entity.dart';
 import 'package:practae/shared/domain/entities/local/schedule_config_local_entity.dart';
 import 'package:practae/shared/domain/entities/local/section_local_entity.dart';
 import 'package:practae/shared/domain/entities/local/section_roadmap_local_entity.dart';
+import 'package:practae/shared/domain/entities/local/suggested_question_local_entity.dart';
+import 'package:practae/shared/domain/entities/local/suggested_topic_local_entity.dart';
 
 enum DatastoreDataString { practae, agent, posts }
 
@@ -68,6 +70,14 @@ class Datastore {
     }
     if (!Hive.isAdapterRegistered(32)) {
       Hive.registerAdapter(PostCommentLocalEntityAdapter());
+    }
+
+    // Register Suggested Topics related adapters
+    if (!Hive.isAdapterRegistered(33)) {
+      Hive.registerAdapter(SuggestedQuestionLocalEntityAdapter());
+    }
+    if (!Hive.isAdapterRegistered(34)) {
+      Hive.registerAdapter(SuggestedTopicLocalEntityAdapter());
     }
   }
 

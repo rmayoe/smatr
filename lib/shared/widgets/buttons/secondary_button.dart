@@ -1,9 +1,9 @@
+import 'package:flutter/material.dart';
 import 'package:practae/shared/utils/app_colors.dart';
 import 'package:practae/shared/utils/app_fonts.dart';
 import 'package:practae/shared/utils/constants.dart';
-import 'package:flutter/material.dart';
-
 import 'package:practae/shared/widgets/buttons/base_button.dart';
+import 'package:practae/widgets/loading_indicator.dart';
 
 class SecondaryButton extends StatelessWidget {
   const SecondaryButton({
@@ -23,12 +23,12 @@ class SecondaryButton extends StatelessWidget {
     this.hideChildWhenBusy = false,
     this.disabled = false,
     Key? key,
-  })  : _textSize = 14,
-        _progressSize = 12,
-        _progressStrokeWidth = 3,
-        prefixIcon = iconFirst ? icon : null,
-        suffixIcon = iconFirst ? null : icon,
-        super(key: key);
+  }) : _textSize = 14,
+       _progressSize = 12,
+       _progressStrokeWidth = 3,
+       prefixIcon = iconFirst ? icon : null,
+       suffixIcon = iconFirst ? null : icon,
+       super(key: key);
   const SecondaryButton.mini({
     required this.onPressed,
     required this.child,
@@ -46,12 +46,12 @@ class SecondaryButton extends StatelessWidget {
     this.hideChildWhenBusy = false,
     this.disabled = false,
     Key? key,
-  })  : _textSize = 12,
-        _progressSize = 10,
-        _progressStrokeWidth = 2,
-        prefixIcon = iconFirst ? icon : null,
-        suffixIcon = iconFirst ? null : icon,
-        super(key: key);
+  }) : _textSize = 12,
+       _progressSize = 10,
+       _progressStrokeWidth = 2,
+       prefixIcon = iconFirst ? icon : null,
+       suffixIcon = iconFirst ? null : icon,
+       super(key: key);
 
   const SecondaryButton.big({
     required this.onPressed,
@@ -70,12 +70,12 @@ class SecondaryButton extends StatelessWidget {
     this.hideChildWhenBusy = false,
     this.disabled = false,
     Key? key,
-  })  : _textSize = 16,
-        _progressSize = 14,
-        _progressStrokeWidth = 4,
-        prefixIcon = iconFirst ? icon : null,
-        suffixIcon = iconFirst ? null : icon,
-        super(key: key);
+  }) : _textSize = 16,
+       _progressSize = 14,
+       _progressStrokeWidth = 4,
+       prefixIcon = iconFirst ? icon : null,
+       suffixIcon = iconFirst ? null : icon,
+       super(key: key);
 
   final VoidCallback onPressed;
 
@@ -122,19 +122,14 @@ class SecondaryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = textStyle ??
-        AppFonts.bodyMedium(
-          fontWeight: semiBold,
-          color: color,
-        ).copyWith(fontSize: _textSize);
+    final style =
+        textStyle ??
+        AppFonts.bodyMedium(fontWeight: semiBold, color: color).copyWith(fontSize: _textSize);
 
     return BaseButton(
       onPressed: isBusy ? () {} : onPressed,
       backgroundColor: backgroundColor,
-      side: BorderSide(
-        color: white.withOpacity(0.5),
-        width: borderWidth,
-      ),
+      side: BorderSide(color: white.withOpacity(0.5), width: borderWidth),
       elevation: 0,
       shadowColor: white,
       borderRadius: borderRadius,
@@ -148,10 +143,7 @@ class SecondaryButton extends StatelessWidget {
           ? SizedBox(
               height: _progressSize,
               width: _progressSize,
-              child: CircularProgressIndicator(
-                color: color,
-                strokeWidth: _progressStrokeWidth,
-              ),
+              child: LoadingIndicator(color: color, size: _progressSize),
             )
           : prefixIcon,
       suffixIcon: suffixIcon,

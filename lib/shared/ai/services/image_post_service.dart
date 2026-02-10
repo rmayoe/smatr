@@ -21,6 +21,13 @@ abstract class IImagePostService {
     required List<String> preferredContent,
     List<PersonalizeDataModel>? personalization,
   });
+
+  /// Generate only an image for an existing post based on the image aim
+  Future<Uint8List?> generateImageForPost({
+    required String agentTitle,
+    required String postContent,
+    required String imageAim,
+  });
 }
 
 /// AI service for generating posts with contextual images
@@ -169,5 +176,81 @@ class ImagePostService extends BaseGeminiService implements IImagePostService {
     buffer.writeln('For educational topics (math, science), show diagrams or visualizations.');
 
     return buffer.toString();
+  }
+
+  @override
+  Future<Uint8List?> generateImageForPost({
+    required String agentTitle,
+    required String postContent,
+    required String imageAim,
+  }) async {
+    clearHistory();
+
+    final prompt = '''
+## Task: Generate an image for this social post
+
+### Agent: $agentTitle
+
+### Post Content:
+$postContent
+
+### Image Purpose:
+$imageAim
+
+Generate ONLY an image that matches the above purpose. Focus on creating a clear, engaging visual that enhances the post content.
+''';
+
+    _log.debug('generateImageForPost', 'Generating image for post about: $agentTitle');
+
+    final completer = Completer<Uint8List?>();
+    late StreamSubscription<GeminiResponse> subscription;
+
+    subscription = responseStream.listen(
+      (response) {
+        _log.debug(
+          'generateImageForPost',
+          'Received response with ${response.parts.length} parts',
+        );
+
+        Uint8List? imageData;
+
+        for (final part in response.parts) {
+          if (part is InlineDataPart) {
+            imageData = part.bytes;
+            _log.debug('generateImageForPost', 'Found image: ${part.mimeType}');
+            break;
+          }
+        }
+
+        if (!completer.isCompleted) {
+          completer.complete(imageData);
+        }
+        subscription.cancel();
+      },
+      onError: (error) {
+        _log.error('generateImageForPost', 'Stream error: $error');
+        if (!completer.isCompleted) {
+          completer.complete(null); // Return null on error instead of throwing
+        }
+        subscription.cancel();
+      },
+    );
+
+    try {
+      await sendMessage(prompt);
+    } catch (e) {
+      _log.error('generateImageForPost', 'Failed to send message: $e');
+      subscription.cancel();
+      return null; // Return null on error
+    }
+
+    return completer.future.timeout(
+      const Duration(seconds: 90),
+      onTimeout: () {
+        subscription.cancel();
+        _log.error('generateImageForPost', 'Image generation timed out');
+        return null; // Return null on timeout
+      },
+    );
   }
 }

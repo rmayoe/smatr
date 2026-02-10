@@ -10,7 +10,7 @@ class GenerateFeedContentFunction extends BaseFunctionCall {
   FunctionDeclaration toDeclaration() {
     return FunctionDeclaration(
       name,
-      'Generate social feed content for an agent - can be single posts or threads',
+      'Generate social feed content by answering provided questions',
       parameters: {
         'contents': Schema.array(
           description:
@@ -23,6 +23,11 @@ class GenerateFeedContentFunction extends BaseFunctionCall {
                   'Post/thread content text (max 280 chars for single, 500 for thread items)',
             ),
           ),
+        ),
+        'questionIds': Schema.array(
+          description:
+              'The ID of the question being answered for each post. Must have same length as contents array. Return the exact question ID provided in the prompt.',
+          items: Schema.string(description: 'The question ID this post answers'),
         ),
         'scores': Schema.array(
           description:
@@ -38,6 +43,21 @@ class GenerateFeedContentFunction extends BaseFunctionCall {
               description:
                   'A short curiosity question (max 50 chars, e.g., "Why do startups fail?")',
             ),
+          ),
+        ),
+        'imageNeeds': Schema.array(
+          description:
+              'Image necessity score per post (0-10). 10=definitely needs image, 5=maybe, 0=not needed. Must have same length as contents array.',
+          items: Schema.integer(
+            description: 'Score 0-10 for how much this post would benefit from an image',
+          ),
+        ),
+        'imageAims': Schema.array(
+          description:
+              'Image aim/purpose per post. Empty string if imageNeed <= 5. Describes why and what the image should show. Must have same length as contents array.',
+          items: Schema.string(
+            description:
+                'Purpose and description of what image should convey (e.g., "Show a graph of exponential growth vs linear"), or empty string if not needed',
           ),
         ),
       },

@@ -15,6 +15,7 @@ import 'package:practae/shared/domain/models/personalize_data_model.dart';
 import 'package:practae/shared/utils/app_colors.dart';
 import 'package:practae/shared/utils/app_fonts.dart';
 import 'package:practae/shared/utils/constants.dart';
+import 'package:practae/widgets/loading_indicator.dart';
 
 part '../widgets/ai_message.dart';
 part '../widgets/chat_input_area.dart';
@@ -103,7 +104,7 @@ class _ChatScreenContentState extends State<_ChatScreenContent> {
                 child: BlocBuilder<PlanChatCubit, PlanChatState>(
                   builder: (context, state) {
                     if (state.status == CubitStatus.loading) {
-                      return const Center(child: CircularProgressIndicator(color: AppColors.coral));
+                      return const Center(child: LoadingIndicator());
                     }
 
                     if (state.status == CubitStatus.error) {

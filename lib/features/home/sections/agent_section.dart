@@ -5,6 +5,7 @@ import 'package:practae/enums/cubit_status.dart';
 import 'package:practae/features/agent/blocs/agent_bloc.dart';
 import 'package:practae/routing/routes/route.dart';
 import 'package:practae/shared/utils/app_colors.dart';
+import 'package:practae/widgets/loading_indicator.dart';
 
 class AgentSection extends StatelessWidget {
   const AgentSection({super.key});
@@ -17,7 +18,7 @@ class AgentSection extends StatelessWidget {
           return const SliverToBoxAdapter(
             child: Padding(
               padding: EdgeInsets.all(40),
-              child: Center(child: CircularProgressIndicator(color: AppColors.coral)),
+              child: Center(child: LoadingIndicator()),
             ),
           );
         }

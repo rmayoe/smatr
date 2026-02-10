@@ -9,11 +9,12 @@ import 'package:practae/features/auth/screens/sign_in_screen.dart';
 import 'package:practae/features/auth/screens/sign_up_screen.dart';
 import 'package:practae/features/chat/screens/chat_screen.dart';
 import 'package:practae/features/debug/screens/database_viewer_screen.dart';
-import 'package:practae/features/demo/demo_thread.dart';
 import 'package:practae/features/home/blocs/post_interaction_cubit/post_interaction_cubit.dart';
 import 'package:practae/features/home/screens/discover_article_screen.dart';
 import 'package:practae/features/home/screens/new_home_screen.dart';
 import 'package:practae/features/home/screens/thread_screen.dart';
+import 'package:practae/features/onboarding/screens/demo_logo_screen.dart';
+import 'package:practae/features/onboarding/screens/follow_agents_screen.dart';
 import 'package:practae/features/onboarding/screens/onboarding_screen.dart';
 import 'package:practae/features/practae/screens/practae_content_screen.dart';
 import 'package:practae/shared/data/repositories/post_interaction_repository.dart';
@@ -25,6 +26,7 @@ part 'chat_route.dart';
 part 'database_viewer_route.dart';
 part 'demo_route.dart';
 part 'discover_article_route.dart';
+part 'follow_agents_route.dart';
 part 'home_route.dart';
 part 'onboarding_route.dart';
 part 'plan_detail_route.dart';
@@ -68,4 +70,5 @@ abstract class AppRoute {
   static DatabaseViewerRoute get databaseViewer => const DatabaseViewerRoute();
   static ThreadRoute get thread => const ThreadRoute();
   static DiscoverArticleRoute get discoverArticle => const DiscoverArticleRoute();
+  static FollowAgentsRoute get followAgents => const FollowAgentsRoute();
 }

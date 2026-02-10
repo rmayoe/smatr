@@ -34,6 +34,10 @@ class PostModel with EquatableMixin {
   // Discover more questions (generated with post)
   final List<String> discoverMoreQuestions;
 
+  // Question this post answers (nullable for backward compatibility)
+  final String? questionId;
+  final String? question;
+
   const PostModel({
     required this.id,
     required this.title,
@@ -53,6 +57,8 @@ class PostModel with EquatableMixin {
     this.commentCount = 0,
     this.isBookmarkedByUser = false,
     this.discoverMoreQuestions = const [],
+    this.questionId,
+    this.question,
   });
 
   /// Returns true if post should be shown in feed
@@ -96,6 +102,8 @@ class PostModel with EquatableMixin {
     int? commentCount,
     bool? isBookmarkedByUser,
     List<String>? discoverMoreQuestions,
+    String? questionId,
+    String? question,
   }) {
     return PostModel(
       id: id ?? this.id,
@@ -116,6 +124,8 @@ class PostModel with EquatableMixin {
       commentCount: commentCount ?? this.commentCount,
       isBookmarkedByUser: isBookmarkedByUser ?? this.isBookmarkedByUser,
       discoverMoreQuestions: discoverMoreQuestions ?? this.discoverMoreQuestions,
+      questionId: questionId ?? this.questionId,
+      question: question ?? this.question,
     );
   }
 
@@ -139,5 +149,7 @@ class PostModel with EquatableMixin {
     commentCount,
     isBookmarkedByUser,
     discoverMoreQuestions,
+    questionId,
+    question,
   ];
 }

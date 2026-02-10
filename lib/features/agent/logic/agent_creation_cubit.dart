@@ -11,9 +11,12 @@ import 'package:practae/shared/ai/models/agent_creation_response.dart';
 import 'package:practae/shared/ai/models/ai_response.dart';
 import 'package:practae/shared/ai/services/agent_creation_service.dart';
 import 'package:practae/shared/ai/services/agent_persona_service.dart';
+import 'package:practae/shared/ai/services/suggested_topics_service.dart';
 import 'package:practae/shared/data/repositories/agent_repository.dart';
 import 'package:practae/shared/domain/models/agent_model.dart';
 import 'package:practae/shared/domain/models/ai_summary_model.dart';
+import 'package:practae/shared/domain/models/suggested_question_model.dart';
+import 'package:practae/shared/domain/models/suggested_topic_model.dart';
 import 'package:uuid/uuid.dart';
 
 class AgentCreationState extends Equatable {
@@ -39,6 +42,11 @@ class AgentCreationState extends Equatable {
   final bool isPersonaReady;
   final bool isRegeneratingImage;
 
+  // Suggested topics fields
+  final List<SuggestedTopicModel>? suggestedTopics;
+  final SuggestedQuestionModel? currentQuestion;
+  final bool isSuggestedTopicsLoading;
+
   const AgentCreationState({
     this.status = CubitStatus.initial,
     this.currentStep = 0,
@@ -60,6 +68,10 @@ class AgentCreationState extends Equatable {
     this.isPersonaLoading = false,
     this.isPersonaReady = false,
     this.isRegeneratingImage = false,
+    // Suggested topics defaults
+    this.suggestedTopics,
+    this.currentQuestion,
+    this.isSuggestedTopicsLoading = false,
   });
 
   /// Get current question text
@@ -99,6 +111,10 @@ class AgentCreationState extends Equatable {
     bool? isPersonaReady,
     bool? isRegeneratingImage,
     bool clearProfileImage = false,
+    // Suggested topics fields
+    List<SuggestedTopicModel>? suggestedTopics,
+    SuggestedQuestionModel? currentQuestion,
+    bool? isSuggestedTopicsLoading,
   }) {
     return AgentCreationState(
       status: status ?? this.status,
@@ -122,6 +138,9 @@ class AgentCreationState extends Equatable {
       isPersonaLoading: isPersonaLoading ?? this.isPersonaLoading,
       isPersonaReady: isPersonaReady ?? this.isPersonaReady,
       isRegeneratingImage: isRegeneratingImage ?? this.isRegeneratingImage,
+      suggestedTopics: suggestedTopics ?? this.suggestedTopics,
+      currentQuestion: currentQuestion ?? this.currentQuestion,
+      isSuggestedTopicsLoading: isSuggestedTopicsLoading ?? this.isSuggestedTopicsLoading,
     );
   }
 
@@ -146,19 +165,25 @@ class AgentCreationState extends Equatable {
     isPersonaLoading,
     isPersonaReady,
     isRegeneratingImage,
+    suggestedTopics,
+    currentQuestion,
+    isSuggestedTopicsLoading,
   ];
 }
 
 class AgentCreationCubit extends Cubit<AgentCreationState> {
   final AgentCreationService _service;
   final AgentPersonaService _personaService;
+  final SuggestedTopicsService _suggestedTopicsService;
   StreamSubscription<GeminiResponse>? _responseSubscription;
 
-  AgentCreationCubit(this._service, this._personaService) : super(const AgentCreationState());
+  AgentCreationCubit(this._service, this._personaService, this._suggestedTopicsService)
+    : super(const AgentCreationState());
 
   Future<void> initialize() async {
     await _service.init();
     await _personaService.init();
+    await _suggestedTopicsService.init();
     _responseSubscription = _service.responseStream.listen(
       _handleResponse,
       onError: (error) {
@@ -298,6 +323,34 @@ class AgentCreationCubit extends Cubit<AgentCreationState> {
     }
   }
 
+  /// Generate suggested topics (awaited during agent creation)
+  Future<void> _generateSuggestedTopics() async {
+    try {
+      final result = await _suggestedTopicsService.generateTopics(getAllPreferences(), state.topic);
+
+      if (isClosed) return;
+
+      // Set currentQuestion to first question of first topic
+      SuggestedQuestionModel? firstQuestion;
+      if (result.topics.isNotEmpty && result.topics[0].questions.isNotEmpty) {
+        firstQuestion = result.topics[0].questions[0];
+      }
+
+      emit(
+        state.copyWith(
+          suggestedTopics: result.topics,
+          currentQuestion: firstQuestion,
+          isSuggestedTopicsLoading: false,
+        ),
+      );
+    } catch (e) {
+      if (isClosed) return;
+
+      // On error, just mark as done (suggested topics are optional)
+      emit(state.copyWith(isSuggestedTopicsLoading: false));
+    }
+  }
+
   /// Regenerate just the profile image
   Future<void> regenerateProfileImage() async {
     emit(state.copyWith(isRegeneratingImage: true));
@@ -369,9 +422,12 @@ class AgentCreationCubit extends Cubit<AgentCreationState> {
 
   /// Create and save the agent to repository (similar to create_agent_function)
   Future<AgentModel?> createAgent() async {
-    emit(state.copyWith(status: CubitStatus.loading));
+    emit(state.copyWith(status: CubitStatus.loading, isSuggestedTopicsLoading: true));
 
     try {
+      // Generate suggested topics first (with loading screen visible)
+      await _generateSuggestedTopics();
+
       // Generate a unique ID for the agent
       final agentId = const Uuid().v4();
 
@@ -400,10 +456,12 @@ class AgentCreationCubit extends Cubit<AgentCreationState> {
         preferredContent: getAllPreferences(),
         profileImagePath: profileImagePath,
         profileImageUrl: state.profileImageUrl,
+        suggestedTopics: state.suggestedTopics,
+        currentQuestion: state.currentQuestion,
       );
 
       // Save to repository
-      final repository = gi<AgentRepository>();
+      final repository = gi<IAgentRepository>();
       await repository.create(agent);
 
       emit(state.copyWith(status: CubitStatus.success));
@@ -419,6 +477,7 @@ class AgentCreationCubit extends Cubit<AgentCreationState> {
     _responseSubscription?.cancel();
     _service.dispose();
     _personaService.dispose();
+    _suggestedTopicsService.dispose();
     return super.close();
   }
 }

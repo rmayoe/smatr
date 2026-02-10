@@ -35,13 +35,15 @@ class PostLocalEntityAdapter extends TypeAdapter<PostLocalEntity> {
       commentCount: fields[15] as int?,
       isBookmarkedByUser: fields[16] as bool?,
       discoverMoreQuestions: (fields[17] as List?)?.cast<String>(),
+      question: fields[18] as String?,
+      questionId: fields[19] as String?,
     );
   }
 
   @override
   void write(BinaryWriter writer, PostLocalEntity obj) {
     writer
-      ..writeByte(18)
+      ..writeByte(20)
       ..writeByte(0)
       ..write(obj.id)
       ..writeByte(1)
@@ -77,7 +79,11 @@ class PostLocalEntityAdapter extends TypeAdapter<PostLocalEntity> {
       ..writeByte(16)
       ..write(obj.isBookmarkedByUser)
       ..writeByte(17)
-      ..write(obj.discoverMoreQuestions);
+      ..write(obj.discoverMoreQuestions)
+      ..writeByte(18)
+      ..write(obj.question)
+      ..writeByte(19)
+      ..write(obj.questionId);
   }
 
   @override
